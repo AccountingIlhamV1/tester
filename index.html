@@ -1,1243 +1,1278 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DataCore — Enterprise AI Data Intelligence Platform</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-          },
-          colors: {
-            forest: { DEFAULT: '#263D35', hover: '#1D302A' },
-            sage: '#E8EFEA',
-            canvas: '#F7F8F6',
-            surface: '#FFFFFF',
-            secondary: '#F0F2EF',
-            ink: { DEFAULT: '#202722', secondary: '#737B75', muted: '#A0A7A1' },
-            line: '#E5E9E4',
-          }
-        }
-      }
-    };
-  </script>
-  <style>
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #F7F8F6;
-      color: #202722;
-      -webkit-font-smoothing: antialiased;
-    }
-    .tabular-nums { font-variant-numeric: tabular-nums; }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { transition-duration: 0.001ms !important; animation-duration: 0.001ms !important; }
-    }
-    .motion-reduce *, .motion-reduce *::before, .motion-reduce *::after {
-      transition-duration: 0.001ms !important; animation-duration: 0.001ms !important;
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DataCore — AI Data Intelligence Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] } } }
+  }
+</script>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.3.1",
+    "react/jsx-runtime": "https://esm.sh/react@18.3.1/jsx-runtime",
+    "react-dom": "https://esm.sh/react-dom@18.3.1",
+    "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
+    "lucide-react": "https://esm.sh/lucide-react@0.400.0?deps=react@18.3.1",
+    "recharts": "https://esm.sh/recharts@2.12.7?deps=react@18.3.1,react-dom@18.3.1"
+  }
+}
+</script>
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+<style>
+  html, body, #root { height: 100%; }
+  body { margin: 0; font-family: Inter, system-ui, sans-serif; }
+  @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: translateY(0) } }
+  @keyframes slideDown { from { opacity: 0; transform: translateY(-8px) } to { opacity: 1; transform: translateY(0) } }
+  @keyframes slideRight { from { transform: translateX(-100%) } to { transform: translateX(0) } }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #DDE2DD; border-radius: 8px; border: 3px solid #F7F8F6; }
+  ::-webkit-scrollbar-thumb:hover { background: #C9D0C9; }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+</style>
 </head>
-<body class="min-h-screen flex bg-[#F7F8F6] text-[#202722]">
+<body>
+<div id="root"></div>
 
-  <!-- Mobile Drawer Overlay -->
-  <div id="mobile-drawer" class="fixed inset-0 z-50 hidden md:hidden">
-    <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-[#202722]/30 backdrop-blur-[2px]"></div>
-    <aside id="mobile-sidebar-slot" class="relative w-[260px] max-w-[82vw] h-full bg-white border-r border-[#E5E9E4] z-10 flex flex-col"></aside>
+<script type="text/babel" data-type="module" data-presets="react">
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { createRoot } from 'react-dom/client';
+import {
+  LayoutDashboard, Briefcase, Database, FolderTree, Server, Upload,
+  Sparkles, MessageSquare, FileBarChart, Activity as ActivityIcon, Settings as SettingsIcon,
+  Search, Bell, HelpCircle, ChevronDown, ChevronRight, ChevronLeft,
+  Plus, Download, Filter, ArrowUpDown, MoreHorizontal, HardDrive, X, Check,
+  Grid3x3, List, ArrowLeft, FileText, AlertCircle, CheckCircle2, Clock,
+  Users, Calendar, BarChart3, Trash2, Eye, Copy, LogOut, User, Building2,
+  ChevronsUpDown, ArrowRight, UploadCloud, FileSpreadsheet, FileJson, Menu,
+  Info, RefreshCw, ArrowUpRight, ArrowDownRight, PanelLeftClose, PanelLeftOpen
+} from 'lucide-react';
+import {
+  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+  BarChart, Bar, PieChart, Pie, Cell, Legend
+} from 'recharts';
+
+// ── Mock data ──────────────────────────────────────────────────────
+const chartData = Array.from({ length: 30 }, (_, i) => ({
+  date: `Nov ${i + 1}`,
+  records: Math.floor(96000 + i * 1080 + Math.sin(i / 2) * 2200 + Math.random() * 1800),
+}));
+
+const DATASETS_FULL = [
+  { id: 1, name: 'Monthly Sales Report', desc: 'Aggregated monthly sales by region and product line', category: 'Sales', records: 12450, format: 'CSV', storage: '245 MB', updated: '2h ago', owner: 'Sarah Chen', status: 'Active' },
+  { id: 2, name: 'Customer Database', desc: 'Master customer records with contact and account data', category: 'Marketing', records: 45230, format: 'XLSX', storage: '890 MB', updated: '5h ago', owner: 'Alex Morgan', status: 'Active' },
+  { id: 3, name: 'Inventory Management', desc: 'Real-time inventory levels across all warehouses', category: 'Operations', records: 8920, format: 'CSV', storage: '178 MB', updated: '1d ago', owner: 'Mike Johnson', status: 'Active' },
+  { id: 4, name: 'Financial Transactions', desc: 'All financial transactions with reconciliation status', category: 'Finance', records: 32100, format: 'JSON', storage: '654 MB', updated: '2d ago', owner: 'Priya Patel', status: 'Processing' },
+  { id: 5, name: 'Employee Records', desc: 'HR records including roles, departments, and salaries', category: 'HR', records: 2340, format: 'XLSX', storage: '45 MB', updated: '3d ago', owner: 'Sarah Chen', status: 'Active' },
+  { id: 6, name: 'Marketing Performance', desc: 'Campaign performance across channels and segments', category: 'Marketing', records: 15670, format: 'CSV', storage: '312 MB', updated: '4d ago', owner: 'Alex Morgan', status: 'Active' },
+  { id: 7, name: 'Product Catalog', desc: 'Product master data with SKUs, pricing, and attributes', category: 'Operations', records: 5670, format: 'JSON', storage: '128 MB', updated: '5d ago', owner: 'Mike Johnson', status: 'Active' },
+  { id: 8, name: 'Vendor Directory', desc: 'Approved vendor list with contracts and contacts', category: 'Operations', records: 890, format: 'CSV', storage: '22 MB', updated: '1w ago', owner: 'Priya Patel', status: 'Active' },
+  { id: 9, name: 'Support Tickets', desc: 'Customer support tickets with resolution status', category: 'Operations', records: 18340, format: 'CSV', storage: '398 MB', updated: '1w ago', owner: 'Alex Morgan', status: 'Active' },
+  { id: 10, name: 'Website Analytics', desc: 'Traffic, conversion, and engagement metrics', category: 'Marketing', records: 89200, format: 'JSON', storage: '1.2 GB', updated: '1w ago', owner: 'Sarah Chen', status: 'Active' },
+];
+
+const RECENT_DATASETS = DATASETS_FULL.slice(0, 6);
+
+const ACTIVITIES = [
+  { id: 1, icon: UploadCloud, text: 'Sarah Chen uploaded "Monthly Sales Report"', time: '2h ago', color: '#5B7BA6' },
+  { id: 2, icon: Sparkles, text: 'AI analysis "Revenue trends Q4" completed', time: '3h ago', color: '#7B6BA6' },
+  { id: 3, icon: RefreshCw, text: 'Alex Morgan updated "Customer Database"', time: '5h ago', color: '#5B8A5B' },
+  { id: 4, icon: FolderTree, text: 'New category "Q4 2024" created', time: '1d ago', color: '#A67C00' },
+  { id: 5, icon: UploadCloud, text: 'Priya Patel uploaded "Financial Transactions"', time: '2d ago', color: '#5B7BA6' },
+];
+
+const TX_DATA = [
+  { id: 'TXN-10234', date: '2024-11-28', customer: 'Acme Corporation', category: 'Software', amount: 12450.00, dept: 'Engineering', status: 'Completed' },
+  { id: 'TXN-10235', date: '2024-11-28', customer: 'Globex Industries', category: 'Consulting', amount: 8750.50, dept: 'Sales', status: 'Completed' },
+  { id: 'TXN-10236', date: '2024-11-27', customer: 'Initech Solutions', category: 'Hardware', amount: 3420.00, dept: 'IT', status: 'Pending' },
+  { id: 'TXN-10237', date: '2024-11-27', customer: 'Umbrella Corp', category: 'Software', amount: 18200.00, dept: 'Engineering', status: 'Completed' },
+  { id: 'TXN-10238', date: '2024-11-27', customer: 'Stark Industries', category: 'Consulting', amount: 24600.00, dept: 'Sales', status: 'Completed' },
+  { id: 'TXN-10239', date: '2024-11-26', customer: 'Wayne Enterprises', category: 'Hardware', amount: 5600.00, dept: 'IT', status: 'Refunded' },
+  { id: 'TXN-10240', date: '2024-11-26', customer: 'Soylent Corp', category: 'Software', amount: 9800.00, dept: 'Engineering', status: 'Completed' },
+  { id: 'TXN-10241', date: '2024-11-26', customer: 'Cyberdyne Systems', category: 'Consulting', amount: 15600.00, dept: 'Sales', status: 'Pending' },
+];
+
+const REPORTS = [
+  { id: 1, name: 'Q4 Revenue Summary', category: 'Finance', lastGenerated: '2h ago', owner: 'Sarah Chen' },
+  { id: 2, name: 'Monthly Sales Performance', category: 'Sales', lastGenerated: '1d ago', owner: 'Alex Morgan' },
+  { id: 3, name: 'Customer Acquisition Report', category: 'Marketing', lastGenerated: '3d ago', owner: 'Sarah Chen' },
+  { id: 4, name: 'Inventory Health Check', category: 'Operations', lastGenerated: '5d ago', owner: 'Mike Johnson' },
+  { id: 5, name: 'Employee Performance Review', category: 'HR', lastGenerated: '1w ago', owner: 'Priya Patel' },
+];
+
+const AI_HISTORY = [
+  { id: 1, query: 'Analyze monthly revenue trends', dataset: 'Monthly Sales Report', time: '2h ago' },
+  { id: 2, query: 'Identify unusual transactions', dataset: 'Financial Transactions', time: '5h ago' },
+  { id: 3, query: 'Group expenses by department', dataset: 'Financial Transactions', time: '1d ago' },
+  { id: 4, query: 'Compare performance across categories', dataset: 'Marketing Performance', time: '2d ago' },
+];
+
+const revenueTrend = [
+  { month: 'Jun', revenue: 42000 }, { month: 'Jul', revenue: 45000 },
+  { month: 'Aug', revenue: 43500 }, { month: 'Sep', revenue: 48200 },
+  { month: 'Oct', revenue: 51800 }, { month: 'Nov', revenue: 56900 },
+];
+
+const categoryBreakdown = [
+  { name: 'Software', value: 42000, color: '#263D35' },
+  { name: 'Consulting', value: 28000, color: '#5B8A5B' },
+  { name: 'Hardware', value: 18000, color: '#A67C00' },
+  { name: 'Support', value: 12000, color: '#5B7BA6' },
+];
+
+// ── UI primitives ──────────────────────────────────────────────────
+const Button = ({ variant = 'primary', size = 'md', icon: Icon, children, className = '', ...props }) => {
+  const base = 'inline-flex items-center justify-center gap-2 font-medium rounded-md transition-colors duration-150 focus:outline-none disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap';
+  const sizes = { sm: 'h-8 px-3 text-[12.5px]', md: 'h-9 px-3.5 text-[13px]', lg: 'h-10 px-4 text-[13.5px]' };
+  const variants = {
+    primary: 'bg-[#263D35] text-white hover:bg-[#1D302A] active:bg-[#16241F]',
+    secondary: 'bg-white text-[#202722] border border-[#E5E9E4] hover:bg-[#F7F8F6] active:bg-[#F0F2EF]',
+    tertiary: 'text-[#737B75] hover:bg-[#F0F2EF] hover:text-[#202722]',
+    destructive: 'bg-[#F5E6E6] text-[#8A3D3D] hover:bg-[#F0DCDC] border border-[#EAD4D4]',
+    ghost: 'text-[#737B75] hover:bg-[#F0F2EF] hover:text-[#202722]',
+  };
+  return (
+    <button className={`${base} ${sizes[size]} ${variants[variant]} ${className}`} {...props}>
+      {Icon && <Icon size={size === 'sm' ? 14 : 15} />}
+      {children}
+    </button>
+  );
+};
+
+const IconButton = ({ icon: Icon, label, className = '', active = false, ...props }) => (
+  <button aria-label={label} className={`inline-flex items-center justify-center h-8 w-8 rounded-md transition-colors ${active ? 'bg-[#F0F2EF] text-[#202722]' : 'text-[#737B75] hover:bg-[#F0F2EF] hover:text-[#202722]'} ${className}`} {...props}>
+    <Icon size={16} />
+  </button>
+);
+
+const Card = ({ children, className = '', padded = true }) => (
+  <div className={`bg-white border border-[#E5E9E4] rounded-lg ${padded ? 'p-5' : ''} ${className}`}>{children}</div>
+);
+
+const Badge = ({ variant = 'neutral', children }) => {
+  const variants = {
+    neutral: 'bg-[#F0F2EF] text-[#737B75]',
+    success: 'bg-[#E8F0E8] text-[#3D6B3D]',
+    warning: 'bg-[#F7F0E0] text-[#8A6A1A]',
+    error: 'bg-[#F5E6E6] text-[#8A3D3D]',
+    info: 'bg-[#E8EFF5] text-[#3D5B7A]',
+  };
+  return <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11.5px] font-medium ${variants[variant]}`}>{children}</span>;
+};
+
+const StatusDot = ({ status }) => {
+  const map = { Active: '#5B8A5B', Completed: '#5B8A5B', Processing: '#A67C00', Pending: '#A67C00', Draft: '#A0A7A1', Refunded: '#A65B5B' };
+  return <span className="inline-flex items-center gap-1.5 text-[12.5px] text-[#737B75]"><span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: map[status] || '#A0A7A1' }} />{status}</span>;
+};
+
+const Input = ({ icon: Icon, className = '', ...props }) => (
+  <div className="relative">
+    {Icon && <div className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#A0A7A1] pointer-events-none"><Icon size={15} /></div>}
+    <input className={`w-full h-9 pr-3 text-[13px] bg-white border border-[#E5E9E4] rounded-md placeholder:text-[#A0A7A1] focus:outline-none focus:border-[#263D35] focus:ring-2 focus:ring-[#263D35]/10 ${className}`} style={{ paddingLeft: Icon ? 34 : 12 }} {...props} />
   </div>
+);
 
-  <!-- Desktop Sidebar -->
-  <aside id="desktop-sidebar" class="hidden md:flex flex-col w-[250px] shrink-0 border-r border-[#E5E9E4] bg-white sticky top-0 h-screen transition-all duration-200"></aside>
+const Checkbox = ({ checked, onChange, indeterminate = false }) => (
+  <button onClick={onChange} className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${checked || indeterminate ? 'bg-[#263D35] border-[#263D35] text-white' : 'border-[#D5DBD5] bg-white hover:border-[#A0A7A1]'}`}>
+    {checked && <Check size={11} strokeWidth={3} />}
+    {indeterminate && !checked && <div className="w-2 h-0.5 bg-white rounded" />}
+  </button>
+);
 
-  <!-- Main Column -->
-  <div class="flex-1 flex flex-col min-w-0">
-    <!-- Top Header -->
-    <header class="h-14 bg-white border-b border-[#E5E9E4] px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
-      <div class="flex items-center gap-3 min-w-0">
-        <button id="mobile-menu-btn" aria-label="Open navigation menu" class="md:hidden p-1.5 rounded-md text-[#737B75] hover:text-[#202722] hover:bg-[#F0F2EF]">
-          <i data-lucide="menu" class="w-5 h-5"></i>
-        </button>
-        <nav id="breadcrumbs" aria-label="Breadcrumb" class="flex items-center gap-1.5 text-[13px] truncate"></nav>
-      </div>
+const Tabs = ({ tabs, active, onChange }) => (
+  <div className="flex gap-1 border-b border-[#E5E9E4]">
+    {tabs.map(t => (
+      <button key={t.id} onClick={() => onChange(t.id)} className={`px-3 py-2.5 text-[13px] font-medium border-b-2 -mb-px transition-colors ${active === t.id ? 'border-[#263D35] text-[#202722]' : 'border-transparent text-[#737B75] hover:text-[#202722]'}`}>{t.label}</button>
+    ))}
+  </div>
+);
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="global-search-btn" class="h-8 px-2.5 sm:w-56 flex items-center justify-between gap-2 bg-[#F7F8F6] hover:bg-[#F0F2EF] border border-[#E5E9E4] rounded-md text-[12px] text-[#737B75] transition-colors">
-          <span class="flex items-center gap-2 truncate">
-            <i data-lucide="search" class="w-3.5 h-3.5 text-[#A0A7A1]"></i>
-            <span class="hidden sm:inline">Search datasets, reports...</span>
-          </span>
-          <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono bg-white border border-[#E5E9E4] rounded text-[#737B75]">⌘K</kbd>
-        </button>
-
-        <!-- Notifications -->
-        <div class="relative" id="notif-wrap">
-          <button id="notif-btn" aria-label="Notifications" class="relative p-2 rounded-md text-[#737B75] hover:text-[#202722] hover:bg-[#F0F2EF]">
-            <i data-lucide="bell" class="w-4 h-4"></i>
-            <span id="notif-dot" class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#263D35]"></span>
-          </button>
-          <div id="notif-menu" class="hidden absolute right-0 mt-1.5 w-72 bg-white border border-[#E5E9E4] rounded-md shadow-sm py-1 z-40 text-[12px]"></div>
-        </div>
-
-        <!-- Help -->
-        <div class="relative" id="help-wrap">
-          <button id="help-btn" aria-label="Help" class="p-2 rounded-md text-[#737B75] hover:text-[#202722] hover:bg-[#F0F2EF]">
-            <i data-lucide="help-circle" class="w-4 h-4"></i>
-          </button>
-          <div id="help-menu" class="hidden absolute right-0 mt-1.5 w-52 bg-white border border-[#E5E9E4] rounded-md shadow-sm py-1 z-40 text-[13px]">
-            <button data-action="open-cmd" class="w-full px-3 py-1.5 text-left hover:bg-[#F0F2EF] flex items-center justify-between">
-              <span>Command Palette</span><span class="text-[11px] font-mono text-[#A0A7A1]">⌘K</span>
+const Dropdown = ({ trigger, items, align = 'right' }) => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    const h = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    document.addEventListener('mousedown', h);
+    return () => document.removeEventListener('mousedown', h);
+  }, []);
+  return (
+    <div ref={ref} className="relative">
+      <div onClick={() => setOpen(o => !o)}>{trigger}</div>
+      {open && (
+        <div className={`absolute ${align === 'right' ? 'right-0' : 'left-0'} top-full mt-1 min-w-[180px] bg-white border border-[#E5E9E4] rounded-lg shadow-lg py-1 z-40 animate-[fadeIn_120ms_ease-out]`}>
+          {items.map((item, i) =>
+            item.separator ? <div key={i} className="h-px bg-[#E5E9E4] my-1" /> :
+            <button key={i} onClick={() => { setOpen(false); item.onClick?.(); }} className={`w-full flex items-center gap-2.5 px-3 py-1.5 text-[13px] text-left ${item.danger ? 'text-[#A65B5B] hover:bg-[#F5E6E6]' : 'text-[#202722] hover:bg-[#F0F2EF]'}`}>
+              {item.icon && <item.icon size={14} className="text-[#737B75]" />}
+              {item.label}
             </button>
-            <button data-nav="import" class="w-full px-3 py-1.5 text-left hover:bg-[#F0F2EF]">Import Format Guide</button>
-            <button data-action="toast-docs" class="w-full px-3 py-1.5 text-left hover:bg-[#F0F2EF]">Data Quality Standards</button>
-          </div>
+          )}
         </div>
-
-        <!-- Profile -->
-        <div class="relative" id="profile-wrap">
-          <button id="profile-btn" class="flex items-center gap-2 pl-1.5 pr-2 py-1 rounded-md hover:bg-[#F0F2EF]">
-            <div class="w-7 h-7 rounded-full bg-[#263D35] text-white text-[11px] font-medium flex items-center justify-center">AM</div>
-            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-[#737B75] hidden sm:block"></i>
-          </button>
-          <div id="profile-menu" class="hidden absolute right-0 mt-1.5 w-52 bg-white border border-[#E5E9E4] rounded-md shadow-sm py-1 z-40 text-[13px]">
-            <div class="px-3 py-2 border-b border-[#E5E9E4]">
-              <div class="font-medium text-[#202722]">Alex Morgan</div>
-              <div class="text-[11px] text-[#737B75]">Head of Data Analytics</div>
-            </div>
-            <button data-nav="workspace" class="w-full px-3 py-1.5 text-left hover:bg-[#F0F2EF]">My Workspace</button>
-            <button data-nav="settings" class="w-full px-3 py-1.5 text-left hover:bg-[#F0F2EF]">Settings</button>
-            <div class="my-1 border-t border-[#E5E9E4]"></div>
-            <button data-action="toast-signout" class="w-full px-3 py-1.5 text-left hover:bg-[#F0F2EF] text-[#737B75]">Sign out</button>
-          </div>
-        </div>
-      </div>
-    </header>
-
-    <!-- Main View -->
-    <main id="app-main" class="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto"></main>
-  </div>
-
-  <!-- Command Palette Modal -->
-  <div id="command-modal" class="fixed inset-0 z-50 hidden bg-[#202722]/30 backdrop-blur-[2px] flex items-start justify-center pt-20 px-4">
-    <div class="w-full max-w-lg bg-white border border-[#E5E9E4] rounded-lg shadow-lg overflow-hidden">
-      <div class="flex items-center px-3.5 border-b border-[#E5E9E4]">
-        <i data-lucide="search" class="w-4 h-4 text-[#A0A7A1]"></i>
-        <input id="command-input" type="text" placeholder="Jump to dataset, report, or page..." class="w-full h-11 px-3 text-[13px] focus:outline-none" />
-        <button id="command-close" class="text-[11px] text-[#A0A7A1] hover:text-[#202722]">ESC</button>
-      </div>
-      <div id="command-results" class="max-h-72 overflow-y-auto p-2 space-y-1 text-[13px]"></div>
+      )}
     </div>
-  </div>
+  );
+};
 
-  <!-- Create Dataset Modal -->
-  <div id="create-dataset-modal" class="fixed inset-0 z-50 hidden bg-[#202722]/30 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white border border-[#E5E9E4] rounded-lg p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-[16px] font-semibold text-[#202722]">Create New Dataset</h3>
-        <button id="close-create-ds" class="text-[#737B75] hover:text-[#202722]"><i data-lucide="x" class="w-4 h-4"></i></button>
+const Pagination = ({ current, total, pageSize = 6, onChange }) => {
+  const totalPages = Math.ceil(total / pageSize) || 1;
+  return (
+    <div className="flex items-center justify-between px-4 py-3 border-t border-[#E5E9E4]">
+      <div className="text-[12.5px] text-[#737B75]">Showing <span className="font-medium text-[#202722]">{(current - 1) * pageSize + 1}-{Math.min(current * pageSize, total)}</span> of <span className="font-medium text-[#202722]">{total}</span></div>
+      <div className="flex items-center gap-1">
+        <IconButton icon={ChevronLeft} label="Prev" onClick={() => onChange(Math.max(1, current - 1))} className={current === 1 ? 'opacity-40 pointer-events-none' : ''} />
+        {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
+          <button key={p} onClick={() => onChange(p)} className={`h-8 min-w-8 px-2 rounded-md text-[12.5px] font-medium ${p === current ? 'bg-[#263D35] text-white' : 'text-[#737B75] hover:bg-[#F0F2EF]'}`}>{p}</button>
+        ))}
+        <IconButton icon={ChevronRight} label="Next" onClick={() => onChange(Math.min(totalPages, current + 1))} className={current === totalPages ? 'opacity-40 pointer-events-none' : ''} />
       </div>
-      <form id="create-dataset-form" class="space-y-3">
-        <div>
-          <label class="block text-[12px] font-medium text-[#737B75] mb-1">Dataset Name</label>
-          <input id="new-ds-name" required type="text" placeholder="e.g., Q4 Regional Renewals" class="w-full h-9 px-3 text-[13px] border border-[#E5E9E4] rounded-md focus:outline-none focus:border-[#263D35]" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[12px] font-medium text-[#737B75] mb-1">Category</label>
-            <select id="new-ds-cat" class="w-full h-9 px-2.5 text-[13px] border border-[#E5E9E4] rounded-md bg-white">
-              <option>Sales</option><option>Customers</option><option>Finance</option><option>Operations</option><option>HR</option><option>Marketing</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-[12px] font-medium text-[#737B75] mb-1">Format</label>
-            <select id="new-ds-fmt" class="w-full h-9 px-2.5 text-[13px] border border-[#E5E9E4] rounded-md bg-white">
-              <option>CSV</option><option>XLSX</option><option>JSON</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label class="block text-[12px] font-medium text-[#737B75] mb-1">Description</label>
-          <textarea id="new-ds-desc" rows="2" placeholder="Brief summary of schema and contents..." class="w-full p-2.5 text-[13px] border border-[#E5E9E4] rounded-md focus:outline-none focus:border-[#263D35]"></textarea>
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" id="cancel-create-ds" class="h-9 px-3.5 text-[13px] font-medium rounded-md bg-white border border-[#E5E9E4] hover:bg-[#F0F2EF]">Cancel</button>
-          <button type="submit" class="h-9 px-3.5 text-[13px] font-medium rounded-md bg-[#263D35] text-white hover:bg-[#1D302A]">Create Dataset</button>
-        </div>
-      </form>
     </div>
-  </div>
+  );
+};
 
-  <!-- Toast Container -->
-  <div id="toast-stack" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+const Toast = ({ toast, onClose }) => {
+  useEffect(() => { if (toast) { const t = setTimeout(onClose, 3000); return () => clearTimeout(t); } }, [toast, onClose]);
+  if (!toast) return null;
+  const config = { success: { icon: CheckCircle2, bg: '#E8F0E8', color: '#3D6B3D' }, error: { icon: AlertCircle, bg: '#F5E6E6', color: '#8A3D3D' } }[toast.type || 'success'];
+  const Icon = config.icon;
+  return (
+    <div className="fixed bottom-5 right-5 z-50 animate-[slideUp_200ms_ease-out]">
+      <div className="flex items-center gap-2.5 bg-white border border-[#E5E9E4] rounded-lg shadow-xl px-4 py-3 min-w-[280px]">
+        <div className="w-6 h-6 rounded-full flex items-center justify-center" style={{ backgroundColor: config.bg }}><Icon size={14} style={{ color: config.color }} /></div>
+        <span className="text-[13px] text-[#202722] flex-1">{toast.message}</span>
+        <button onClick={onClose} className="text-[#A0A7A1] hover:text-[#202722]"><X size={14} /></button>
+      </div>
+    </div>
+  );
+};
 
-  <script>
-    // =========================================================================
-    // STATE & MOCK DATA
-    // =========================================================================
-    const WORKSPACES = [
-      { id: 'ws-1', name: 'Acme Enterprise', plan: 'Enterprise', members: 18 },
-      { id: 'ws-2', name: 'Finance Operations', plan: 'Department', members: 7 },
-      { id: 'ws-3', name: 'Product Telemetry', plan: 'Sandbox', members: 12 }
-    ];
+// ── Sidebar ────────────────────────────────────────────────────────
+const NAV = [
+  { section: 'Overview', items: [
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { id: 'workspace', label: 'My Workspace', icon: Briefcase },
+  ]},
+  { section: 'Data Management', items: [
+    { id: 'datasets', label: 'All Datasets', icon: Database },
+    { id: 'categories', label: 'Categories', icon: FolderTree },
+    { id: 'sources', label: 'Data Sources', icon: Server },
+    { id: 'import', label: 'Import Data', icon: Upload },
+  ]},
+  { section: 'Intelligence', items: [
+    { id: 'analysis', label: 'AI Analysis', icon: Sparkles },
+    { id: 'assistant', label: 'AI Assistant', icon: MessageSquare },
+    { id: 'reports', label: 'Reports', icon: FileBarChart },
+  ]},
+  { section: 'System', items: [
+    { id: 'activity', label: 'Activity Logs', icon: ActivityIcon },
+    { id: 'settings', label: 'Settings', icon: SettingsIcon },
+  ]},
+];
 
-    const state = {
-      activePage: 'dashboard',
-      selectedDatasetId: 'ds-1',
-      sidebarCollapsed: false,
-      currentWorkspace: WORKSPACES[0],
-      unreadNotifications: 3,
-      chartRange: '30D',
-      dashSearch: '',
-      dashCategory: 'All',
-      dashSortKey: 'lastUpdatedDays',
-      dashSortAsc: true,
-      dashSelectedIds: [],
-      dashPage: 1,
-      dsSearch: '',
-      dsCategory: 'All',
-      dsViewMode: 'table',
-      dsPage: 1,
-      detailTab: 'preview',
-      detailSearch: '',
-      detailDept: 'All',
-      detailStatus: 'All',
-      detailPage: 1,
-      aiDatasetId: 'ds-1',
-      aiPrompt: 'Analyze monthly revenue trends',
-      importStep: 1,
-      importFileName: '',
-      importFormat: 'CSV',
-      importSize: '',
-      importProgress: 0,
-      importValidated: false,
-      importTargetName: '',
-      importTargetCategory: 'Sales',
-      reportCategory: 'All',
-      selectedReportId: 'rep-1',
-      reducedMotion: false,
-      datasets: [
-        { id: 'ds-1', name: 'Monthly Sales Report', description: 'Consolidated regional revenue, order volume, and net margin transactions across enterprise accounts.', category: 'Sales', records: 42850, columns: 7, format: 'CSV', lastUpdated: '2 hours ago', lastUpdatedDays: 0, storage: '1.2 GB', owner: 'Alex Morgan', status: 'Verified', missingValues: 12, duplicateRecords: 3, qualityScore: 99.2, pinned: true },
-        { id: 'ds-2', name: 'Customer Database', description: 'Master CRM directory with account tier, lifecycle stage, billing contact, and renewal dates.', category: 'Customers', records: 28410, columns: 7, format: 'XLSX', lastUpdated: '5 hours ago', lastUpdatedDays: 0, storage: '890 MB', owner: 'Sarah Chen', status: 'Verified', missingValues: 48, duplicateRecords: 19, qualityScore: 96.8, pinned: true },
-        { id: 'ds-3', name: 'Inventory Management', description: 'Warehouse SKU stock levels, reorder thresholds, supplier lead times, and unit valuation.', category: 'Operations', records: 19320, columns: 7, format: 'JSON', lastUpdated: 'Yesterday', lastUpdatedDays: 1, storage: '640 MB', owner: 'Marcus Vance', status: 'Needs Review', missingValues: 134, duplicateRecords: 27, qualityScore: 91.4, pinned: false },
-        { id: 'ds-4', name: 'Financial Transactions', description: 'General ledger journal entries, vendor disbursements, tax withholdings, and audit tags.', category: 'Finance', records: 21680, columns: 7, format: 'CSV', lastUpdated: '2 days ago', lastUpdatedDays: 2, storage: '1.1 GB', owner: 'Elena Rostova', status: 'Verified', missingValues: 0, duplicateRecords: 0, qualityScore: 99.9, pinned: true },
-        { id: 'ds-5', name: 'Employee Records', description: 'Department headcount, cost centers, role grades, tenure metrics, and regional office assignments.', category: 'HR', records: 4190, columns: 7, format: 'XLSX', lastUpdated: '4 days ago', lastUpdatedDays: 4, storage: '310 MB', owner: 'David Kim', status: 'Verified', missingValues: 4, duplicateRecords: 0, qualityScore: 99.6, pinned: false },
-        { id: 'ds-6', name: 'Marketing Performance', description: 'Multi-channel attribution spend, qualified pipeline generated, CAC, and conversion cohorts.', category: 'Marketing', records: 12000, columns: 7, format: 'JSON', lastUpdated: '6 days ago', lastUpdatedDays: 6, storage: '640 MB', owner: 'Alex Morgan', status: 'Processing', missingValues: 29, duplicateRecords: 8, qualityScore: 94.5, pinned: false }
-      ],
-      activities: [
-        { id: 'act-1', action: 'Dataset uploaded', target: 'Monthly Sales Report', actor: 'Alex Morgan', timestamp: '2 hours ago', icon: 'upload' },
-        { id: 'act-2', action: 'Data analysis completed', target: 'Financial Transactions', actor: 'AI Engine', timestamp: '3 hours ago', icon: 'sparkles' },
-        { id: 'act-3', action: 'Dataset updated', target: 'Customer Database (142 rows)', actor: 'Sarah Chen', timestamp: '5 hours ago', icon: 'refresh-cw' },
-        { id: 'act-4', action: 'New category created', target: 'Procurement & Vendors', actor: 'Elena Rostova', timestamp: 'Yesterday', icon: 'folder-kanban' },
-        { id: 'act-5', action: 'Report exported', target: 'Q4 Executive Revenue Brief', actor: 'Alex Morgan', timestamp: '2 days ago', icon: 'download' }
-      ],
-      transactions: [
-        { id: 'TXN-90412', date: '2026-12-04', customer: 'Northstar Logistics', category: 'Enterprise License', amount: 24500, department: 'Sales', status: 'Completed' },
-        { id: 'TXN-90413', date: '2026-12-04', customer: 'Vanguard Health', category: 'Data Add-on', amount: 8400, department: 'Customer Success', status: 'Completed' },
-        { id: 'TXN-90414', date: '2026-12-03', customer: 'Meridian Retail', category: 'Annual Renewal', amount: 42000, department: 'Sales', status: 'Completed' },
-        { id: 'TXN-90415', date: '2026-12-03', customer: 'Apex Manufacturing', category: 'Consulting', amount: 15800, department: 'Operations', status: 'Pending' },
-        { id: 'TXN-90416', date: '2026-12-02', customer: 'Cobalt Financial', category: 'Enterprise License', amount: 68500, department: 'Finance', status: 'Flagged' },
-        { id: 'TXN-90417', date: '2026-12-02', customer: 'Harbor BioLabs', category: 'API Usage', amount: 3920, department: 'Engineering', status: 'Completed' },
-        { id: 'TXN-90418', date: '2026-12-01', customer: 'Stratos Energy', category: 'Annual Renewal', amount: 31200, department: 'Sales', status: 'Completed' },
-        { id: 'TXN-90419', date: '2026-12-01', customer: 'Summit Media', category: 'Data Add-on', amount: 4150, department: 'Marketing', status: 'Refunded' },
-        { id: 'TXN-90420', date: '2026-11-30', customer: 'Kestrel Freight', category: 'Enterprise License', amount: 27900, department: 'Operations', status: 'Completed' },
-        { id: 'TXN-90421', date: '2026-11-29', customer: 'Boreal Capital', category: 'Consulting', amount: 19400, department: 'Finance', status: 'Completed' }
-      ],
-      reports: [
-        { id: 'rep-1', title: 'Q4 Executive Revenue & Growth Brief', category: 'Financial', datasetName: 'Monthly Sales Report', lastGenerated: 'Dec 04, 2026', author: 'Alex Morgan', summary: 'Comprehensive breakdown of Q4 revenue velocity, enterprise contract renewals, and departmental margin contribution across 42,850 verified records.', metrics: [{ label: 'Gross Revenue', value: '$2,184,300' }, { label: 'Net Retention', value: '114.2%' }, { label: 'Avg Deal Value', value: '$24,500' }], chart: [312, 335, 351, 389, 429], labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov'] },
-        { id: 'rep-2', title: 'Customer Data Quality & Deduplication Audit', category: 'Customer', datasetName: 'Customer Database', lastGenerated: 'Dec 02, 2026', author: 'Sarah Chen', summary: 'Schema completeness audit covering 28,410 CRM accounts, highlighting 19 duplicate clusters and 48 missing billing contact fields.', metrics: [{ label: 'Quality Score', value: '96.8%' }, { label: 'Total Accounts', value: '28,410' }, { label: 'Duplicate Clusters', value: '19' }], chart: [27490, 480, 380, 60], labels: ['Valid', 'Missing', 'Dupes', 'Pending'] },
-        { id: 'rep-3', title: 'Warehouse Inventory & Reorder Risk Summary', category: 'Operations', datasetName: 'Inventory Management', lastGenerated: 'Nov 30, 2026', author: 'Marcus Vance', summary: 'Operational stock coverage report across 19,320 SKUs, identifying 134 records missing supplier lead times and 27 duplicate SKU entries.', metrics: [{ label: 'Active SKUs', value: '19,320' }, { label: 'Below Threshold', value: '312' }, { label: 'Fill Rate', value: '97.4%' }], chart: [6400, 5200, 4820, 2900], labels: ['North', 'West', 'Central', 'East'] }
-      ],
-      assistantMessages: [
-        { role: 'assistant', text: 'Ready to query across your structured datasets (128,450 total records). Ask for aggregations, anomaly checks, or schema comparisons.' }
-      ],
-      sources: [
-        { id: 'src-1', name: 'Snowflake Production DW', type: 'Data Warehouse', status: 'Connected', lastSync: '14 mins ago', tables: 14 },
-        { id: 'src-2', name: 'PostgreSQL Core Billing', type: 'Relational DB', status: 'Connected', lastSync: '32 mins ago', tables: 8 },
-        { id: 'src-3', name: 'Stripe Financial Feed', type: 'API Connector', status: 'Connected', lastSync: '1 hour ago', tables: 4 },
-        { id: 'src-4', name: 'AWS S3 Raw Exports', type: 'Object Storage', status: 'Needs Attention', lastSync: '2 days ago', tables: 6 }
-      ]
-    };
-
-    const PRESET_ANALYSES = {
-      'Analyze monthly revenue trends': {
-        summary: 'Total recognized revenue grew 14.6% across the trailing six months, rising from $312,400 in July to $428,900 in November. Growth was primarily driven by Annual Renewals (+22.1%) and Enterprise License expansions.',
-        metrics: [
-          { label: 'Total Period Revenue', value: '$2,184,300', note: 'Calculated sum (Jul–Nov)' },
-          { label: 'Monthly Avg Growth', value: '+5.4%', note: 'Compound monthly rate' },
-          { label: 'Median Deal Size', value: '$24,500', note: 'IQR: $12,100 – $38,400' },
-          { label: 'Forecast Confidence', value: '94.2%', note: 'R² = 0.94 linear fit' }
-        ],
-        labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec (Proj)'],
-        values: [312400, 334800, 351200, 389500, 428900, 452100],
-        findings: [
-          'Enterprise License contracts accounted for 46.8% of total revenue volume in November.',
-          'Customer churn-related refunds dropped from 3.1% in August to 1.2% in November.',
-          'Q4 pipeline velocity increased 18% compared to Q3 baseline across accounts > $25,000.'
-        ]
-      },
-      'Identify unusual transactions': {
-        summary: 'Out of 21,680 financial transactions evaluated using z-score > 2.8 and velocity rules, 14 records exhibited statistical anomalies. Two high-value entries exceeded departmental thresholds by more than 2.4x.',
-        metrics: [
-          { label: 'Records Scanned', value: '21,680', note: '100% population coverage' },
-          { label: 'Flagged Anomalies', value: '14', note: '0.06% of total volume' },
-          { label: 'Flagged Exposure', value: '$142,800', note: 'Combined anomaly value' },
-          { label: 'Mean Z-Score', value: '3.18σ', note: 'Threshold: 2.80σ' }
-        ],
-        labels: ['Finance', 'Sales', 'Operations', 'Engineering', 'Marketing'],
-        values: [68500, 33600, 21400, 11200, 8100],
-        findings: [
-          'TXN-90416 (Cobalt Financial, $68,500) is 2.7x above the Finance department 90-day mean.',
-          'TXN-90425 (Ironclad Security, $33,600) occurred outside standard billing window hours.'
-        ]
-      },
-      'Group expenses by department': {
-        summary: 'Departmental spend totaled $614,200 across five cost centers. Sales and Engineering represent 61.5% of total expenditure, while Operations achieved a 4.2% unit-cost reduction.',
-        metrics: [
-          { label: 'Total Spend', value: '$614,200', note: '5 active departments' },
-          { label: 'Highest Cost Center', value: 'Sales', note: '$198,400 (32.3%)' },
-          { label: 'Avg Per Dept', value: '$122,840', note: 'Std Dev: $49,120' },
-          { label: 'Budget Variance', value: '-2.1%', note: 'Under allocated budget' }
-        ],
-        labels: ['Sales', 'Engineering', 'Operations', 'Marketing', 'Finance'],
-        values: [198400, 179300, 104600, 78200, 53700],
-        findings: [
-          'Engineering cloud infrastructure spend grew 9.4% due to Q4 data pipeline backfills.',
-          'Marketing acquisition spend remained 6.8% under quarterly budget ceiling.'
-        ]
-      },
-      'Find duplicate customer records': {
-        summary: 'Fuzzy matching across email domain, tax ID, and normalized organization names identified 19 probable duplicate account clusters out of 28,410 customer records.',
-        metrics: [
-          { label: 'Accounts Scanned', value: '28,410', note: 'Fuzzy + exact key match' },
-          { label: 'Duplicate Clusters', value: '19', note: '38 total rows affected' },
-          { label: 'Match Confidence', value: '96.4%', note: 'Domain + Tax ID overlap' },
-          { label: 'Est. Cleanup Gain', value: '+1.8%', note: 'Quality score lift' }
-        ],
-        labels: ['Exact Email', 'Domain + Name', 'Phone Match', 'Tax ID'],
-        values: [8, 6, 3, 2],
-        findings: [
-          '8 records share identical primary billing email addresses with slightly different company suffixes.',
-          '11 records stem from manual CSV imports lacking unique external CRM IDs.'
-        ]
-      },
-      'Compare performance across categories': {
-        summary: 'Across 5 product categories, Enterprise License and Annual Renewal deliver 78.1% of gross margin while maintaining the lowest support escalation rates.',
-        metrics: [
-          { label: 'Top Category', value: 'Enterprise', note: '$1,022,400 revenue' },
-          { label: 'Highest Growth', value: 'Renewal', note: '+22.1% MoM' },
-          { label: 'Avg Gross Margin', value: '81.4%', note: 'Weighted across SKUs' },
-          { label: 'Categories', value: '5', note: '42,850 records' }
-        ],
-        labels: ['Enterprise', 'Renewal', 'Consulting', 'Data Add-on', 'API Usage'],
-        values: [1022400, 684200, 289100, 112400, 76200],
-        findings: [
-          'Data Add-on attach rate reached 34% among Enterprise License holders.',
-          'API Usage shows highest transaction frequency (124 orders/mo) with lowest average ticket ($614).'
-        ]
-      }
-    };
-
-    let activeChartInstance = null;
-
-    // =========================================================================
-    // HELPERS
-    // =========================================================================
-    function fmtNum(n) { return Number(n).toLocaleString('en-US'); }
-    function fmtUsd(n) { return '$' + Number(n).toLocaleString('en-US'); }
-
-    function statusBadge(status) {
-      const map = {
-        Verified: 'bg-[#E8EFEA] text-[#1F513F] border-[#C6D8CD]',
-        Completed: 'bg-[#E8EFEA] text-[#1F513F] border-[#C6D8CD]',
-        Connected: 'bg-[#E8EFEA] text-[#1F513F] border-[#C6D8CD]',
-        'Needs Review': 'bg-[#FDF6E7] text-[#8A5A10] border-[#EEDBB3]',
-        Pending: 'bg-[#FDF6E7] text-[#8A5A10] border-[#EEDBB3]',
-        'Needs Attention': 'bg-[#FDF6E7] text-[#8A5A10] border-[#EEDBB3]',
-        Flagged: 'bg-[#FBECEB] text-[#9B2C2C] border-[#ECC5C2]',
-        Refunded: 'bg-[#F0F2EF] text-[#737B75] border-[#E5E9E4]',
-        Processing: 'bg-[#EBF3F9] text-[#1E4E79] border-[#C5D9EB]'
-      };
-      const dot = {
-        Verified: 'bg-[#263D35]', Completed: 'bg-[#263D35]', Connected: 'bg-[#263D35]',
-        'Needs Review': 'bg-[#B7791F]', Pending: 'bg-[#B7791F]', 'Needs Attention': 'bg-[#B7791F]',
-        Flagged: 'bg-[#9B2C2C]', Refunded: 'bg-[#737B75]', Processing: 'bg-[#2B6CB0]'
-      };
-      return `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 text-[11px] font-medium rounded border whitespace-nowrap ${map[status] || 'bg-[#F0F2EF] text-[#737B75] border-[#E5E9E4]'}">
-        <span class="w-1.5 h-1.5 rounded-full ${dot[status] || 'bg-[#737B75]'}"></span>${status}
-      </span>`;
-    }
-
-    function showToast(title, desc = '') {
-      const stack = document.getElementById('toast-stack');
-      const el = document.createElement('div');
-      el.className = 'pointer-events-auto bg-white border border-[#E5E9E4] rounded-md shadow-sm p-3.5 flex items-start justify-between gap-3';
-      el.innerHTML = `<div class="flex items-start gap-2.5">
-        <i data-lucide="check-circle-2" class="w-4 h-4 text-[#263D35] mt-0.5 shrink-0"></i>
-        <div><div class="text-[13px] font-medium text-[#202722]">${title}</div>${desc ? `<div class="text-[12px] text-[#737B75] mt-0.5">${desc}</div>` : ''}</div>
-      </div>`;
-      stack.appendChild(el);
-      if (window.lucide) lucide.createIcons();
-      setTimeout(() => el.remove(), 3400);
-    }
-
-    function downloadCsv(filename, headers, rows) {
-      const esc = (v) => {
-        const s = String(v ?? '');
-        return s.includes(',') || s.includes('"') ? `"${s.replace(/"/g, '""')}"` : s;
-      };
-      const csv = [headers.map(esc).join(','), ...rows.map(r => r.map(esc).join(','))].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = filename;
-      document.body.appendChild(a); a.click(); a.remove();
-      URL.revokeObjectURL(url);
-    }
-
-    // =========================================================================
-    // SIDEBAR & NAVIGATION RENDERING
-    // =========================================================================
-    const NAV_SECTIONS = [
-      { title: 'OVERVIEW', items: [
-        { id: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard' },
-        { id: 'workspace', label: 'My Workspace', icon: 'briefcase' }
-      ]},
-      { title: 'DATA MANAGEMENT', items: [
-        { id: 'datasets', label: 'All Datasets', icon: 'database' },
-        { id: 'categories', label: 'Categories', icon: 'folder-kanban' },
-        { id: 'sources', label: 'Data Sources', icon: 'plug' },
-        { id: 'import', label: 'Import Data', icon: 'upload' }
-      ]},
-      { title: 'INTELLIGENCE', items: [
-        { id: 'ai-analysis', label: 'AI Analysis', icon: 'sparkles' },
-        { id: 'assistant', label: 'AI Assistant', icon: 'message-square-text' },
-        { id: 'reports', label: 'Reports', icon: 'file-bar-chart-2' }
-      ]},
-      { title: 'SYSTEM', items: [
-        { id: 'logs', label: 'Activity Logs', icon: 'history' },
-        { id: 'settings', label: 'Settings', icon: 'settings' }
-      ]}
-    ];
-
-    function buildSidebarHtml(isMobile) {
-      const c = !isMobile && state.sidebarCollapsed;
-      return `
-        <div class="h-14 px-3.5 flex items-center justify-between border-b border-[#E5E9E4] shrink-0">
-          <button data-nav="dashboard" class="flex items-center gap-2.5 text-left focus:outline-none">
-            <div class="w-7 h-7 rounded-md bg-[#263D35] flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect>
-                <rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 17.5h7M17.5 14v7"></path>
-              </svg>
+const Sidebar = ({ page, onNavigate, collapsed, onToggle, mobileOpen, onMobileClose }) => {
+  const content = (
+    <div className="flex flex-col h-full bg-white border-r border-[#E5E9E4]">
+      <div className={`flex items-center ${collapsed ? 'justify-center' : 'justify-between'} h-14 px-3 border-b border-[#E5E9E4]`}>
+        {!collapsed && (
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-md bg-[#263D35] flex items-center justify-center"><Database size={15} className="text-white" /></div>
+            <span className="font-semibold text-[14.5px] text-[#202722]">DataCore</span>
+          </div>
+        )}
+        {collapsed && <div className="w-7 h-7 rounded-md bg-[#263D35] flex items-center justify-center"><Database size={15} className="text-white" /></div>}
+      </div>
+      {!collapsed && (
+        <div className="px-3 py-3 border-b border-[#E5E9E4]">
+          <button className="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-md hover:bg-[#F7F8F6]">
+            <div className="w-6 h-6 rounded bg-[#E8EFEA] flex items-center justify-center"><Building2 size={13} className="text-[#263D35]" /></div>
+            <div className="flex-1 text-left min-w-0">
+              <div className="text-[12.5px] font-medium text-[#202722] truncate">Acme Analytics</div>
+              <div className="text-[11px] text-[#A0A7A1]">Pro Plan</div>
             </div>
-            ${!c ? '<span class="text-[15px] font-semibold tracking-tight text-[#202722]">DataCore</span>' : ''}
+            <ChevronsUpDown size={13} className="text-[#A0A7A1]" />
           </button>
-          ${!isMobile
-            ? `<button id="collapse-sidebar-btn" aria-label="Toggle sidebar" class="p-1 rounded text-[#737B75] hover:text-[#202722] hover:bg-[#F0F2EF]"><i data-lucide="${c ? 'chevron-right' : 'chevron-left'}" class="w-4 h-4"></i></button>`
-            : `<button id="close-mobile-drawer" aria-label="Close navigation" class="p-1 rounded text-[#737B75] hover:text-[#202722] hover:bg-[#F0F2EF]"><i data-lucide="x" class="w-4 h-4"></i></button>`
-          }
         </div>
-        ${!c ? `
-        <div class="px-3 pt-3 pb-2 shrink-0">
-          <button id="ws-cycle-btn" class="w-full flex items-center justify-between px-2.5 py-2 rounded-md border border-[#E5E9E4] bg-[#F7F8F6] hover:bg-[#F0F2EF] transition-colors">
-            <div class="flex items-center gap-2 min-w-0">
-              <div class="w-5 h-5 rounded bg-[#263D35] text-white text-[10px] font-semibold flex items-center justify-center shrink-0">${state.currentWorkspace.name[0]}</div>
-              <div class="text-[12px] font-medium text-[#202722] truncate">${state.currentWorkspace.name}</div>
+      )}
+      <nav className="flex-1 overflow-y-auto py-3 px-2">
+        {NAV.map(group => (
+          <div key={group.section} className="mb-4">
+            {!collapsed && <div className="px-2 mb-1.5 text-[10.5px] font-semibold text-[#A0A7A1] uppercase tracking-wider">{group.section}</div>}
+            <div className="space-y-0.5">
+              {group.items.map(item => {
+                const active = page === item.id;
+                const Icon = item.icon;
+                return (
+                  <button key={item.id} onClick={() => { onNavigate(item.id); onMobileClose?.(); }} title={collapsed ? item.label : undefined} className={`w-full flex items-center ${collapsed ? 'justify-center' : 'gap-2.5'} px-2 py-1.5 rounded-md text-[13px] font-medium ${active ? 'bg-[#E8EFEA] text-[#263D35]' : 'text-[#737B75] hover:bg-[#F7F8F6] hover:text-[#202722]'}`}>
+                    <Icon size={16} />
+                    {!collapsed && <span>{item.label}</span>}
+                  </button>
+                );
+              })}
             </div>
-            <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-[#737B75] shrink-0"></i>
+          </div>
+        ))}
+      </nav>
+      <div className="border-t border-[#E5E9E4] p-2">
+        <Dropdown align="left" trigger={
+          <button className={`w-full flex items-center ${collapsed ? 'justify-center' : 'gap-2.5'} px-2 py-1.5 rounded-md hover:bg-[#F7F8F6]`}>
+            <div className="w-7 h-7 rounded-full bg-[#263D35] text-white flex items-center justify-center text-[11.5px] font-semibold">AM</div>
+            {!collapsed && (
+              <>
+                <div className="flex-1 text-left min-w-0">
+                  <div className="text-[12.5px] font-medium text-[#202722] truncate">Alex Morgan</div>
+                  <div className="text-[11px] text-[#A0A7A1] truncate">alex@acme.co</div>
+                </div>
+                <ChevronsUpDown size={13} className="text-[#A0A7A1]" />
+              </>
+            )}
           </button>
-        </div>` : ''}
-        <nav class="flex-1 overflow-y-auto px-2.5 py-2 space-y-4">
-          ${NAV_SECTIONS.map(sec => `
-            <div>
-              ${!c ? `<div class="px-2.5 pb-1.5 text-[10px] font-semibold tracking-wider text-[#A0A7A1] uppercase">${sec.title}</div>` : ''}
-              <div class="space-y-0.5">
-                ${sec.items.map(it => {
-                  const active = state.activePage === it.id || (state.activePage === 'dataset-detail' && it.id === 'datasets');
-                  return `<button data-nav="${it.id}" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[13px] transition-colors ${active ? 'bg-[#E8EFEA] text-[#263D35] font-medium' : 'text-[#737B75] hover:text-[#202722] hover:bg-[#F0F2EF]'} ${c ? 'justify-center' : ''}">
-                    <i data-lucide="${it.icon}" class="w-4 h-4 shrink-0"></i>
-                    ${!c ? `<span class="truncate">${it.label}</span>` : ''}
-                  </button>`;
-                }).join('')}
-              </div>
-            </div>
-          `).join('')}
-        </nav>
-        <div class="p-2.5 border-t border-[#E5E9E4] shrink-0">
-          <div data-nav="settings" class="flex items-center gap-2.5 p-1.5 rounded-md hover:bg-[#F0F2EF] cursor-pointer ${c ? 'justify-center' : ''}">
-            <div class="w-8 h-8 rounded-full bg-[#263D35] text-white text-[12px] font-medium flex items-center justify-center shrink-0">AM</div>
-            ${!c ? `<div class="min-w-0 flex-1"><div class="text-[13px] font-medium text-[#202722] truncate">Alex Morgan</div><div class="text-[11px] text-[#737B75] truncate">alex@datacore.io</div></div>` : ''}
+        } items={[
+          { label: 'Profile', icon: User },
+          { label: 'Account settings', icon: SettingsIcon },
+          { separator: true },
+          { label: 'Sign out', icon: LogOut, danger: true },
+        ]} />
+      </div>
+      <div className="hidden lg:block border-t border-[#E5E9E4] p-2">
+        <button onClick={onToggle} className="w-full flex items-center justify-center gap-2 px-2 py-1.5 rounded-md text-[12px] text-[#A0A7A1] hover:bg-[#F7F8F6] hover:text-[#737B75]">
+          {collapsed ? <PanelLeftOpen size={14} /> : <><PanelLeftClose size={14} /><span>Collapse</span></>}
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      <aside className={`hidden lg:flex flex-shrink-0 transition-all duration-200 ${collapsed ? 'w-16' : 'w-[250px]'}`}>{content}</aside>
+      {mobileOpen && (
+        <>
+          <div className="fixed inset-0 bg-black/30 z-40 lg:hidden" onClick={onMobileClose} />
+          <aside className="fixed inset-y-0 left-0 w-[250px] z-50 lg:hidden animate-[slideRight_200ms_ease-out]">{content}</aside>
+        </>
+      )}
+    </>
+  );
+};
+
+// ── TopBar ─────────────────────────────────────────────────────────
+const PAGE_TITLES = { dashboard: 'Dashboard', workspace: 'My Workspace', datasets: 'All Datasets', categories: 'Categories', sources: 'Data Sources', import: 'Import Data', analysis: 'AI Analysis', assistant: 'AI Assistant', reports: 'Reports', activity: 'Activity Logs', settings: 'Settings', detail: 'Dataset Detail' };
+
+const TopBar = ({ page, onOpenMobile, onSearch }) => (
+  <header className="h-14 bg-white border-b border-[#E5E9E4] flex items-center px-4 gap-3 flex-shrink-0">
+    <button onClick={onOpenMobile} className="lg:hidden p-1.5 rounded-md hover:bg-[#F0F2EF] text-[#737B75]"><Menu size={18} /></button>
+    <div className="hidden sm:flex items-center gap-1.5 text-[13px]">
+      <span className="text-[#A0A7A1]">Acme Analytics</span>
+      <ChevronRight size={13} className="text-[#A0A7A1]" />
+      <span className="text-[#202722] font-medium">{PAGE_TITLES[page] || 'Dashboard'}</span>
+    </div>
+    <div className="flex-1" />
+    <button onClick={onSearch} className="hidden md:flex items-center gap-2 h-8 pl-2.5 pr-1.5 bg-[#F7F8F6] hover:bg-[#F0F2EF] border border-[#E5E9E4] rounded-md text-[12.5px] text-[#A0A7A1] w-[240px]">
+      <Search size={14} />
+      <span className="flex-1 text-left">Search anything…</span>
+      <kbd className="px-1.5 py-0.5 text-[10.5px] bg-white border border-[#E5E9E4] rounded">⌘K</kbd>
+    </button>
+    <Dropdown trigger={<IconButton icon={Bell} label="Notifications" />} items={[
+      { label: 'Sarah uploaded Monthly Sales Report', icon: UploadCloud },
+      { label: 'AI analysis completed', icon: Sparkles },
+      { label: 'Customer Database updated', icon: RefreshCw },
+    ]} />
+    <IconButton icon={HelpCircle} label="Help" className="hidden sm:inline-flex" />
+    <Dropdown trigger={
+      <button className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-md hover:bg-[#F7F8F6]">
+        <div className="w-7 h-7 rounded-full bg-[#263D35] text-white flex items-center justify-center text-[11.5px] font-semibold">AM</div>
+        <ChevronDown size={13} className="text-[#A0A7A1] hidden sm:block" />
+      </button>
+    } items={[
+      { label: 'Profile', icon: User },
+      { label: 'Settings', icon: SettingsIcon },
+      { separator: true },
+      { label: 'Sign out', icon: LogOut, danger: true },
+    ]} />
+  </header>
+);
+
+// ── Dashboard ──────────────────────────────────────────────────────
+const MetricCard = ({ label, value, trend, trendLabel, icon: Icon, sublabel }) => {
+  const positive = trend && trend.startsWith('+');
+  return (
+    <Card>
+      <div className="flex items-start justify-between mb-3">
+        <span className="text-[12.5px] font-medium text-[#737B75]">{label}</span>
+        <Icon size={15} className="text-[#A0A7A1]" />
+      </div>
+      <div className="text-[26px] font-semibold text-[#202722] leading-none mb-2.5">{value}</div>
+      <div className="flex items-center gap-1.5 text-[12px]">
+        {trend && <span className={`inline-flex items-center gap-0.5 font-medium ${positive ? 'text-[#5B8A5B]' : 'text-[#A65B5B]'}`}>{positive ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}{trend}</span>}
+        <span className="text-[#A0A7A1]">{trendLabel || sublabel}</span>
+      </div>
+    </Card>
+  );
+};
+
+const CustomTooltip = ({ active, payload, label }) => {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="bg-white border border-[#E5E9E4] rounded-md shadow-md px-3 py-2">
+      <div className="text-[11px] text-[#A0A7A1] mb-0.5">{label}</div>
+      <div className="text-[13px] font-semibold text-[#202722]">{payload[0].value.toLocaleString()} records</div>
+    </div>
+  );
+};
+
+const Dashboard = ({ onNavigate, onToast }) => {
+  const [range, setRange] = useState('30d');
+  const [sortKey, setSortKey] = useState('updated');
+  const [selected, setSelected] = useState([]);
+  const [query, setQuery] = useState('');
+
+  const filtered = useMemo(() => {
+    let d = RECENT_DATASETS.filter(d => d.name.toLowerCase().includes(query.toLowerCase()));
+    if (sortKey === 'name') d = [...d].sort((a, b) => a.name.localeCompare(b.name));
+    if (sortKey === 'records') d = [...d].sort((a, b) => b.records - a.records);
+    return d;
+  }, [sortKey, query]);
+
+  const toggleSelect = (id) => setSelected(s => s.includes(id) ? s.filter(x => x !== id) : [...s, id]);
+  const allSelected = filtered.length > 0 && filtered.every(d => selected.includes(d.id));
+
+  return (
+    <div className="p-5 lg:p-7 max-w-[1400px] mx-auto animate-[fadeIn_200ms_ease-out]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <div>
+          <h1 className="text-[24px] font-semibold text-[#202722]">Good morning, Alex</h1>
+          <p className="text-[13px] text-[#737B75] mt-0.5">Here's what's happening with your data today.</p>
+        </div>
+        <Button icon={Upload} onClick={() => onNavigate('import')}>Import Dataset</Button>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 mb-5">
+        <MetricCard label="Total Records" value="128,450" trend="+12.8%" trendLabel="this month" icon={Database} />
+        <MetricCard label="Total Datasets" value="24" trend="+3" trendLabel="new datasets" icon={FolderTree} />
+        <MetricCard label="Storage Used" value="4.8 GB" sublabel="of 10 GB available" icon={HardDrive} />
+        <MetricCard label="AI Analyses" value="186" trend="+18.4%" trendLabel="this month" icon={Sparkles} />
+      </div>
+
+      <Card className="mb-5" padded={false}>
+        <div className="flex items-center justify-between p-5 pb-3">
+          <div>
+            <h2 className="text-[15px] font-semibold text-[#202722]">Data Overview</h2>
+            <p className="text-[12px] text-[#A0A7A1] mt-0.5">Total records over time</p>
+          </div>
+          <div className="flex gap-1 bg-[#F7F8F6] p-0.5 rounded-md border border-[#E5E9E4]">
+            {['7d', '30d', '90d'].map(r => (
+              <button key={r} onClick={() => setRange(r)} className={`px-2.5 py-1 text-[11.5px] font-medium rounded ${range === r ? 'bg-white text-[#202722] shadow-sm' : 'text-[#737B75]'}`}>{r}</button>
+            ))}
           </div>
         </div>
-      `;
-    }
+        <div className="px-2 pb-4" style={{ height: 280 }}>
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={chartData} margin={{ top: 5, right: 20, left: 8, bottom: 5 }}>
+              <CartesianGrid strokeDasharray="2 4" stroke="#EEF0ED" vertical={false} />
+              <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#A0A7A1' }} axisLine={false} tickLine={false} interval={4} />
+              <YAxis tick={{ fontSize: 11, fill: '#A0A7A1' }} axisLine={false} tickLine={false} tickFormatter={v => `${(v/1000).toFixed(0)}k`} />
+              <Tooltip content={<CustomTooltip />} cursor={{ stroke: '#E5E9E4', strokeDasharray: '3 3' }} />
+              <Line type="monotone" dataKey="records" stroke="#263D35" strokeWidth={2} dot={false} activeDot={{ r: 4, fill: '#263D35', stroke: '#fff', strokeWidth: 2 }} />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      </Card>
 
-    function renderSidebars() {
-      const desktop = document.getElementById('desktop-sidebar');
-      desktop.className = `hidden md:flex flex-col shrink-0 border-r border-[#E5E9E4] bg-white sticky top-0 h-screen transition-all duration-200 ${state.sidebarCollapsed ? 'w-[64px]' : 'w-[250px]'}`;
-      desktop.innerHTML = buildSidebarHtml(false);
-      document.getElementById('mobile-sidebar-slot').innerHTML = buildSidebarHtml(true);
-
-      const activeDs = state.datasets.find(d => d.id === state.selectedDatasetId) || state.datasets[0];
-      const crumbMap = {
-        dashboard: ['Overview', 'Dashboard'],
-        workspace: ['Overview', 'My Workspace'],
-        datasets: ['Data Management', 'All Datasets'],
-        'dataset-detail': ['Data Management', 'All Datasets', activeDs.name],
-        categories: ['Data Management', 'Categories'],
-        sources: ['Data Management', 'Data Sources'],
-        import: ['Data Management', 'Import Data'],
-        'ai-analysis': ['Intelligence', 'AI Analysis'],
-        assistant: ['Intelligence', 'AI Assistant'],
-        reports: ['Intelligence', 'Reports'],
-        logs: ['System', 'Activity Logs'],
-        settings: ['System', 'Settings']
-      };
-      const crumbs = crumbMap[state.activePage] || ['Dashboard'];
-      document.getElementById('breadcrumbs').innerHTML =
-        `<span class="text-[#737B75] hidden sm:inline">DataCore</span>` +
-        crumbs.map((c, i) => `<span class="text-[#A0A7A1] hidden sm:inline">/</span><span class="${i === crumbs.length - 1 ? 'font-medium text-[#202722] truncate' : 'text-[#737B75] hidden sm:inline'}">${c}</span>`).join('');
-
-      document.querySelectorAll('[data-nav]').forEach(el => {
-        el.onclick = () => {
-          state.activePage = el.getAttribute('data-nav');
-          document.getElementById('mobile-drawer').classList.add('hidden');
-          renderApp();
-        };
-      });
-      const colBtn = document.getElementById('collapse-sidebar-btn');
-      if (colBtn) colBtn.onclick = () => { state.sidebarCollapsed = !state.sidebarCollapsed; renderSidebars(); if (window.lucide) lucide.createIcons(); };
-      const closeMob = document.getElementById('close-mobile-drawer');
-      if (closeMob) closeMob.onclick = () => document.getElementById('mobile-drawer').classList.add('hidden');
-      const wsBtn = document.getElementById('ws-cycle-btn');
-      if (wsBtn) wsBtn.onclick = () => {
-        const idx = WORKSPACES.findIndex(w => w.id === state.currentWorkspace.id);
-        state.currentWorkspace = WORKSPACES[(idx + 1) % WORKSPACES.length];
-        renderSidebars();
-        if (window.lucide) lucide.createIcons();
-        showToast('Workspace switched', `Active workspace: ${state.currentWorkspace.name}`);
-      };
-    }
-
-    // =========================================================================
-    // PAGE RENDERERS
-    // =========================================================================
-    function renderDashboard() {
-      const totalRecs = state.datasets.reduce((s, d) => s + d.records, 0);
-      const filtered = state.datasets.filter(d => {
-        const mSearch = d.name.toLowerCase().includes(state.dashSearch.toLowerCase()) || d.category.toLowerCase().includes(state.dashSearch.toLowerCase());
-        const mCat = state.dashCategory === 'All' || d.category === state.dashCategory;
-        return mSearch && mCat;
-      }).sort((a, b) => {
-        const dir = state.dashSortAsc ? 1 : -1;
-        if (state.dashSortKey === 'name') return a.name.localeCompare(b.name) * dir;
-        if (state.dashSortKey === 'records') return (a.records - b.records) * dir;
-        return (a.lastUpdatedDays - b.lastUpdatedDays) * dir;
-      });
-      const pageSize = 5;
-      const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
-      const pageRows = filtered.slice((state.dashPage - 1) * pageSize, state.dashPage * pageSize);
-
-      document.getElementById('app-main').innerHTML = `
-        <div class="space-y-6">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-              <h1 class="text-[24px] sm:text-[26px] font-semibold tracking-tight text-[#202722]">Good morning, Alex</h1>
-              <p class="text-[13px] text-[#737B75] mt-1">Here's what's happening with your data today.</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <button data-nav="ai-analysis" class="h-9 px-3.5 text-[13px] font-medium rounded-md bg-white border border-[#E5E9E4] hover:bg-[#F0F2EF] inline-flex items-center gap-1.5">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#263D35]"></i> Run AI Analysis
-              </button>
-              <button data-nav="import" class="h-9 px-3.5 text-[13px] font-medium rounded-md bg-[#263D35] text-white hover:bg-[#1D302A] inline-flex items-center gap-1.5">
-                <i data-lucide="upload" class="w-3.5 h-3.5"></i> Import Dataset
-              </button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            <div class="bg-white border border-[#E5E9E4] rounded-lg p-4">
-              <div class="flex items-center justify-between text-[#737B75] mb-2"><span class="text-[12px] font-medium">Total Records</span><i data-lucide="database" class="w-4 h-4"></i></div>
-              <div class="text-[24px] font-semibold text-[#202722] tabular-nums">${fmtNum(totalRecs)}</div>
-              <div class="mt-1.5 text-[12px]"><span class="text-[#1F513F] font-medium">+12.8%</span> <span class="text-[#737B75]">this month</span></div>
-            </div>
-            <div class="bg-white border border-[#E5E9E4] rounded-lg p-4">
-              <div class="flex items-center justify-between text-[#737B75] mb-2"><span class="text-[12px] font-medium">Total Datasets</span><i data-lucide="layers" class="w-4 h-4"></i></div>
-              <div class="text-[24px] font-semibold text-[#202722] tabular-nums">${state.datasets.length + 18}</div>
-              <div class="mt-1.5 text-[12px]"><span class="text-[#1F513F] font-medium">+3 new datasets</span> <span class="text-[#737B75]">this week</span></div>
-            </div>
-            <div class="bg-white border border-[#E5E9E4] rounded-lg p-4">
-              <div class="flex items-center justify-between text-[#737B75] mb-2"><span class="text-[12px] font-medium">Storage Used</span><i data-lucide="hard-drive" class="w-4 h-4"></i></div>
-              <div class="text-[24px] font-semibold text-[#202722] tabular-nums">4.8 GB</div>
-              <div class="mt-2 space-y-1">
-                <div class="w-full h-1.5 bg-[#F0F2EF] rounded-full overflow-hidden"><div class="h-full bg-[#263D35] rounded-full" style="width:48%"></div></div>
-                <div class="text-[12px] text-[#737B75]">48% of available storage</div>
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
+        <div className="xl:col-span-2">
+          <Card padded={false}>
+            <div className="flex items-center justify-between p-4 border-b border-[#E5E9E4]">
+              <h2 className="text-[15px] font-semibold text-[#202722]">Recent Datasets</h2>
+              <div className="flex items-center gap-2">
+                <div className="w-[180px]"><Input icon={Search} placeholder="Search…" value={query} onChange={e => setQuery(e.target.value)} className="h-8 text-[12px]" /></div>
+                <Button variant="tertiary" size="sm" onClick={() => onNavigate('datasets')}>View all <ChevronRight size={13} /></Button>
               </div>
             </div>
-            <div class="bg-white border border-[#E5E9E4] rounded-lg p-4">
-              <div class="flex items-center justify-between text-[#737B75] mb-2"><span class="text-[12px] font-medium">AI Analyses</span><i data-lucide="cpu" class="w-4 h-4"></i></div>
-              <div class="text-[24px] font-semibold text-[#202722] tabular-nums">186</div>
-              <div class="mt-1.5 text-[12px]"><span class="text-[#1F513F] font-medium">+18.4%</span> <span class="text-[#737B75]">this month</span></div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
-            <div class="xl:col-span-2 bg-white border border-[#E5E9E4] rounded-lg p-5">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                <div>
-                  <h2 class="text-[16px] font-semibold text-[#202722]">Data Growth Overview</h2>
-                  <p class="text-[12px] text-[#737B75] mt-0.5">Cumulative structured records indexed across workspace</p>
-                </div>
-                <div class="inline-flex items-center bg-[#F7F8F6] border border-[#E5E9E4] rounded-md p-0.5 self-start">
-                  ${['7D', '30D', '90D'].map(r => `<button data-range="${r}" class="px-2.5 py-1 text-[12px] font-medium rounded ${state.chartRange === r ? 'bg-white text-[#202722] border border-[#E5E9E4]' : 'text-[#737B75] hover:text-[#202722]'}">${r}</button>`).join('')}
-                </div>
+            {selected.length > 0 && (
+              <div className="flex items-center gap-3 px-4 py-2 bg-[#E8EFEA] border-b border-[#E5E9E4]">
+                <span className="text-[12.5px] text-[#263D35] font-medium">{selected.length} selected</span>
+                <Button variant="secondary" size="sm" icon={Download} onClick={() => { onToast('Export started'); setSelected([]); }}>Export</Button>
+                <Button variant="destructive" size="sm" icon={Trash2} onClick={() => { onToast('Deleted ' + selected.length + ' datasets'); setSelected([]); }}>Delete</Button>
               </div>
-              <div class="relative h-64"><canvas id="dash-growth-chart"></canvas></div>
-            </div>
-
-            <div class="bg-white border border-[#E5E9E4] rounded-lg p-5 flex flex-col">
-              <div class="flex items-center justify-between mb-4">
-                <h2 class="text-[16px] font-semibold text-[#202722]">Recent Activity</h2>
-                <button data-nav="logs" class="text-[12px] font-medium text-[#263D35] hover:underline">View all</button>
-              </div>
-              <div class="space-y-3.5">
-                ${state.activities.slice(0, 5).map(a => `
-                  <div class="flex items-start gap-3">
-                    <div class="w-7 h-7 rounded-md bg-[#F0F2EF] border border-[#E5E9E4] flex items-center justify-center shrink-0 mt-0.5">
-                      <i data-lucide="${a.icon}" class="w-3.5 h-3.5 text-[#263D35]"></i>
-                    </div>
-                    <div class="min-w-0 flex-1">
-                      <div class="text-[13px] font-medium text-[#202722]">${a.action}</div>
-                      <div class="text-[12px] text-[#737B75] truncate">${a.target}</div>
-                      <div class="text-[11px] text-[#A0A7A1] mt-0.5">${a.actor} · ${a.timestamp}</div>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          </div>
-
-          <div class="bg-white border border-[#E5E9E4] rounded-lg">
-            <div class="p-4 border-b border-[#E5E9E4] flex flex-col md:flex-row md:items-center justify-between gap-3">
-              <div>
-                <h2 class="text-[16px] font-semibold text-[#202722]">Recent Datasets</h2>
-                <p class="text-[12px] text-[#737B75]">Select a dataset to inspect rows, schema, and quality metrics</p>
-              </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <input id="dash-search-input" type="text" value="${state.dashSearch}" placeholder="Filter datasets..." class="h-8 px-3 text-[13px] bg-[#F7F8F6] border border-[#E5E9E4] rounded-md focus:outline-none focus:bg-white focus:border-[#263D35] w-48" />
-                <select id="dash-cat-select" class="h-8 px-2.5 text-[12px] bg-white border border-[#E5E9E4] rounded-md">
-                  <option value="All">All Categories</option>
-                  ${['Sales', 'Customers', 'Operations', 'Finance', 'HR', 'Marketing'].map(c => `<option ${state.dashCategory === c ? 'selected' : ''} value="${c}">${c}</option>`).join('')}
-                </select>
-              </div>
-            </div>
-            ${state.dashSelectedIds.length > 0 ? `
-              <div class="px-4 py-2 bg-[#E8EFEA] border-b border-[#C6D8CD] flex items-center justify-between text-[12px]">
-                <span class="font-medium text-[#263D35]">${state.dashSelectedIds.length} selected</span>
-                <div class="flex items-center gap-2">
-                  <button id="dash-bulk-export" class="h-7 px-2.5 rounded bg-white border border-[#E5E9E4] font-medium">Export CSV</button>
-                  <button id="dash-bulk-delete" class="h-7 px-2.5 rounded bg-[#FBECEB] text-[#9B2C2C] border border-[#ECC5C2] font-medium">Delete</button>
-                </div>
-              </div>
-            ` : ''}
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse">
+            )}
+            <div className="overflow-x-auto">
+              <table className="w-full text-[13px]">
                 <thead>
-                  <tr class="border-b border-[#E5E9E4] bg-[#F7F8F6] text-[12px] font-medium text-[#737B75]">
-                    <th class="py-2.5 pl-4 pr-2 w-9"><input id="dash-select-all" type="checkbox" ${pageRows.length && pageRows.every(d => state.dashSelectedIds.includes(d.id)) ? 'checked' : ''} class="accent-[#263D35]" /></th>
-                    <th class="py-2.5 px-3"><button data-sort="name" class="inline-flex items-center gap-1 hover:text-[#202722]">Dataset Name</button></th>
-                    <th class="py-2.5 px-3">Category</th>
-                    <th class="py-2.5 px-3"><button data-sort="records" class="inline-flex items-center gap-1 hover:text-[#202722]">Records</button></th>
-                    <th class="py-2.5 px-3"><button data-sort="lastUpdatedDays" class="inline-flex items-center gap-1 hover:text-[#202722]">Last Updated</button></th>
-                    <th class="py-2.5 px-3">Storage</th>
-                    <th class="py-2.5 px-3">Status</th>
+                  <tr className="border-b border-[#E5E9E4] bg-[#FAFBFA]">
+                    <th className="w-9 px-4 py-2.5"><Checkbox checked={allSelected} indeterminate={selected.length > 0 && !allSelected} onChange={() => setSelected(allSelected ? [] : filtered.map(d => d.id))} /></th>
+                    <th className="text-left px-3 py-2.5 font-medium text-[#737B75] text-[12px]">Dataset</th>
+                    <th className="text-left px-3 py-2.5 font-medium text-[#737B75] text-[12px]">Category</th>
+                    <th className="text-right px-3 py-2.5 font-medium text-[#737B75] text-[12px] cursor-pointer" onClick={() => setSortKey('records')}><span className="inline-flex items-center gap-1">Records <ArrowUpDown size={11} /></span></th>
+                    <th className="text-left px-3 py-2.5 font-medium text-[#737B75] text-[12px]">Status</th>
+                    <th className="w-10"></th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-[#E5E9E4] text-[13px]">
-                  ${pageRows.map(ds => `
-                    <tr class="hover:bg-[#F7F8F6] transition-colors">
-                      <td class="py-3 pl-4 pr-2"><input data-check-ds="${ds.id}" type="checkbox" ${state.dashSelectedIds.includes(ds.id) ? 'checked' : ''} class="accent-[#263D35]" /></td>
-                      <td class="py-3 px-3"><button data-open-ds="${ds.id}" class="font-medium text-[#202722] hover:text-[#263D35] hover:underline text-left">${ds.name}</button></td>
-                      <td class="py-3 px-3 text-[#737B75]">${ds.category}</td>
-                      <td class="py-3 px-3 tabular-nums">${fmtNum(ds.records)}</td>
-                      <td class="py-3 px-3 text-[#737B75]">${ds.lastUpdated}</td>
-                      <td class="py-3 px-3 tabular-nums text-[#737B75]">${ds.storage}</td>
-                      <td class="py-3 px-3">${statusBadge(ds.status)}</td>
+                <tbody>
+                  {filtered.map(d => (
+                    <tr key={d.id} className="border-b border-[#EEF0ED] last:border-0 hover:bg-[#FAFBFA] group">
+                      <td className="px-4 py-2.5"><Checkbox checked={selected.includes(d.id)} onChange={() => toggleSelect(d.id)} /></td>
+                      <td className="px-3 py-2.5">
+                        <button onClick={() => onNavigate('detail', d)} className="text-left">
+                          <div className="font-medium text-[#202722] hover:text-[#263D35]">{d.name}</div>
+                          <div className="text-[11.5px] text-[#A0A7A1] mt-0.5">{d.updated} · {d.storage}</div>
+                        </button>
+                      </td>
+                      <td className="px-3 py-2.5"><Badge>{d.category}</Badge></td>
+                      <td className="px-3 py-2.5 text-right tabular-nums text-[#202722]">{d.records.toLocaleString()}</td>
+                      <td className="px-3 py-2.5"><StatusDot status={d.status} /></td>
+                      <td className="px-3 py-2.5">
+                        <Dropdown trigger={<IconButton icon={MoreHorizontal} label="Actions" className="opacity-0 group-hover:opacity-100" />} items={[
+                          { label: 'View', icon: Eye, onClick: () => onNavigate('detail', d) },
+                          { label: 'Export', icon: Download, onClick: () => onToast('Exported ' + d.name) },
+                          { separator: true },
+                          { label: 'Delete', icon: Trash2, danger: true, onClick: () => onToast('Deleted ' + d.name, 'error') },
+                        ]} />
+                      </td>
                     </tr>
-                  `).join('')}
+                  ))}
                 </tbody>
               </table>
             </div>
-            <div class="px-4 py-3 border-t border-[#E5E9E4] flex items-center justify-between text-[12px] text-[#737B75]">
-              <span>Showing ${pageRows.length} of ${filtered.length} datasets</span>
-              <div class="flex items-center gap-1.5">
-                <button id="dash-prev" ${state.dashPage <= 1 ? 'disabled' : ''} class="h-8 px-2.5 rounded border border-[#E5E9E4] bg-white disabled:opacity-50">Previous</button>
-                <span class="px-2 tabular-nums">Page ${state.dashPage} of ${totalPages}</span>
-                <button id="dash-next" ${state.dashPage >= totalPages ? 'disabled' : ''} class="h-8 px-2.5 rounded border border-[#E5E9E4] bg-white disabled:opacity-50">Next</button>
-              </div>
-            </div>
-          </div>
+          </Card>
         </div>
-      `;
 
-      // Bind Dashboard Events
-      document.querySelectorAll('[data-range]').forEach(b => b.onclick = () => { state.chartRange = b.getAttribute('data-range'); renderDashboard(); });
-      document.getElementById('dash-search-input').oninput = (e) => { state.dashSearch = e.target.value; state.dashPage = 1; renderDashboard(); };
-      document.getElementById('dash-cat-select').onchange = (e) => { state.dashCategory = e.target.value; state.dashPage = 1; renderDashboard(); };
-      document.querySelectorAll('[data-sort]').forEach(b => b.onclick = () => {
-        const k = b.getAttribute('data-sort');
-        if (state.dashSortKey === k) state.dashSortAsc = !state.dashSortAsc;
-        else { state.dashSortKey = k; state.dashSortAsc = true; }
-        renderDashboard();
-      });
-      document.querySelectorAll('[data-open-ds]').forEach(b => b.onclick = () => {
-        state.selectedDatasetId = b.getAttribute('data-open-ds');
-        state.activePage = 'dataset-detail';
-        renderApp();
-      });
-      document.querySelectorAll('[data-check-ds]').forEach(cb => cb.onchange = () => {
-        const id = cb.getAttribute('data-check-ds');
-        if (cb.checked) state.dashSelectedIds.push(id);
-        else state.dashSelectedIds = state.dashSelectedIds.filter(x => x !== id);
-        renderDashboard();
-      });
-      const selAll = document.getElementById('dash-select-all');
-      if (selAll) selAll.onchange = () => {
-        if (selAll.checked) state.dashSelectedIds = Array.from(new Set([...state.dashSelectedIds, ...pageRows.map(d => d.id)]));
-        else state.dashSelectedIds = state.dashSelectedIds.filter(id => !pageRows.some(r => r.id === id));
-        renderDashboard();
-      };
-      const be = document.getElementById('dash-bulk-export');
-      if (be) be.onclick = () => {
-        const sel = state.datasets.filter(d => state.dashSelectedIds.includes(d.id));
-        downloadCsv('datacore_export.csv', ['Name', 'Category', 'Records', 'Status'], sel.map(d => [d.name, d.category, d.records, d.status]));
-        showToast('Export complete', `Exported ${sel.length} datasets.`);
-      };
-      const bd = document.getElementById('dash-bulk-delete');
-      if (bd) bd.onclick = () => {
-        state.datasets = state.datasets.filter(d => !state.dashSelectedIds.includes(d.id));
-        state.dashSelectedIds = [];
-        renderDashboard();
-        showToast('Datasets removed');
-      };
-      document.getElementById('dash-prev').onclick = () => { if (state.dashPage > 1) { state.dashPage--; renderDashboard(); } };
-      document.getElementById('dash-next').onclick = () => { if (state.dashPage < totalPages) { state.dashPage++; renderDashboard(); } };
-      document.querySelectorAll('#app-main [data-nav]').forEach(el => el.onclick = () => { state.activePage = el.getAttribute('data-nav'); renderApp(); });
-
-      // Draw Chart.js Line Chart
-      const series = state.chartRange === '7D'
-        ? { labels: ['Nov 29', 'Nov 30', 'Dec 01', 'Dec 02', 'Dec 03', 'Dec 04', 'Dec 05'], data: [123200, 124800, 125400, 126150, 126900, 127700, 128450] }
-        : state.chartRange === '90D'
-        ? { labels: ['Sep 10', 'Sep 25', 'Oct 10', 'Oct 25', 'Nov 10', 'Nov 25', 'Dec 05'], data: [64000, 72500, 81400, 91200, 102800, 119200, 128450] }
-        : { labels: ['Nov 06', 'Nov 12', 'Nov 18', 'Nov 24', 'Nov 30', 'Dec 05'], data: [98200, 104900, 111800, 118100, 124800, 128450] };
-
-      const ctx = document.getElementById('dash-growth-chart');
-      if (activeChartInstance) activeChartInstance.destroy();
-      if (ctx && window.Chart) {
-        activeChartInstance = new Chart(ctx, {
-          type: 'line',
-          data: {
-            labels: series.labels,
-            datasets: [{
-              label: 'Total Records',
-              data: series.data,
-              borderColor: '#263D35',
-              backgroundColor: 'rgba(38, 61, 53, 0.08)',
-              fill: true,
-              tension: 0.3,
-              borderWidth: 2,
-              pointRadius: 3,
-              pointBackgroundColor: '#263D35'
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-              x: { grid: { display: false }, ticks: { color: '#737B75', font: { size: 11 } } },
-              y: { grid: { color: '#E5E9E4' }, ticks: { color: '#737B75', font: { size: 11 }, callback: v => Math.round(v/1000) + 'k' } }
-            }
-          }
-        });
-      }
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function renderDatasets() {
-      const filtered = state.datasets.filter(d => {
-        const mS = d.name.toLowerCase().includes(state.dsSearch.toLowerCase()) || d.description.toLowerCase().includes(state.dsSearch.toLowerCase());
-        const mC = state.dsCategory === 'All' || d.category === state.dsCategory;
-        return mS && mC;
-      });
-      document.getElementById('app-main').innerHTML = `
-        <div class="space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h1 class="text-[24px] font-semibold tracking-tight text-[#202722]">All Datasets</h1>
-              <p class="text-[13px] text-[#737B75] mt-1">Manage, organize, and explore your structured data.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button id="ds-export-all" class="h-9 px-3.5 text-[13px] font-medium rounded-md bg-white border border-[#E5E9E4] hover:bg-[#F0F2EF] inline-flex items-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i> Export</button>
-              <button id="ds-create-btn" class="h-9 px-3.5 text-[13px] font-medium rounded-md bg-white border border-[#E5E9E4] hover:bg-[#F0F2EF] inline-flex items-center gap-1.5"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Create Dataset</button>
-              <button data-nav="import" class="h-9 px-3.5 text-[13px] font-medium rounded-md bg-[#263D35] text-white hover:bg-[#1D302A] inline-flex items-center gap-1.5"><i data-lucide="upload" class="w-3.5 h-3.5"></i> Import Dataset</button>
-            </div>
+        <Card padded={false}>
+          <div className="flex items-center justify-between p-4 border-b border-[#E5E9E4]">
+            <h2 className="text-[15px] font-semibold text-[#202722]">Recent Activity</h2>
+            <Button variant="tertiary" size="sm" onClick={() => onNavigate('activity')}>View all</Button>
           </div>
-          <div class="bg-white border border-[#E5E9E4] rounded-lg p-3 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-2">
-              <input id="all-ds-search" type="text" value="${state.dsSearch}" placeholder="Search datasets..." class="h-8 px-3 text-[13px] bg-[#F7F8F6] border border-[#E5E9E4] rounded-md w-60 focus:outline-none focus:bg-white focus:border-[#263D35]" />
-              <select id="all-ds-cat" class="h-8 px-2.5 text-[12px] bg-white border border-[#E5E9E4] rounded-md">
-                <option value="All">Category: All</option>
-                ${['Sales', 'Customers', 'Operations', 'Finance', 'HR', 'Marketing'].map(c => `<option ${state.dsCategory === c ? 'selected' : ''} value="${c}">${c}</option>`).join('')}
-              </select>
-            </div>
-            <div class="inline-flex border border-[#E5E9E4] rounded-md bg-[#F7F8F6] p-0.5">
-              <button data-view="table" class="p-1.5 rounded ${state.dsViewMode === 'table' ? 'bg-white text-[#202722]' : 'text-[#737B75]'}"><i data-lucide="list" class="w-3.5 h-3.5"></i></button>
-              <button data-view="grid" class="p-1.5 rounded ${state.dsViewMode === 'grid' ? 'bg-white text-[#202722]' : 'text-[#737B75]'}"><i data-lucide="grid" class="w-3.5 h-3.5"></i></button>
-            </div>
-          </div>
-          ${state.dsViewMode === 'table' ? `
-            <div class="bg-white border border-[#E5E9E4] rounded-lg overflow-x-auto">
-              <table class="w-full text-left border-collapse">
-                <thead><tr class="bg-[#F7F8F6] border-b border-[#E5E9E4] text-[12px] font-medium text-[#737B75]">
-                  <th class="py-2.5 px-4">Dataset</th><th class="py-2.5 px-3">Category</th><th class="py-2.5 px-3">Records</th><th class="py-2.5 px-3">Format</th><th class="py-2.5 px-3">Last Modified</th><th class="py-2.5 px-3">Owner</th><th class="py-2.5 px-3">Status</th>
-                </tr></thead>
-                <tbody class="divide-y divide-[#E5E9E4] text-[13px]">
-                  ${filtered.map(ds => `
-                    <tr data-open-ds="${ds.id}" class="hover:bg-[#F7F8F6] cursor-pointer">
-                      <td class="py-3 px-4"><div class="font-medium text-[#202722]">${ds.name}</div><div class="text-[12px] text-[#737B75] truncate max-w-xs">${ds.description}</div></td>
-                      <td class="py-3 px-3 text-[#737B75]">${ds.category}</td>
-                      <td class="py-3 px-3 tabular-nums">${fmtNum(ds.records)}</td>
-                      <td class="py-3 px-3 font-mono text-[11px]">${ds.format}</td>
-                      <td class="py-3 px-3 text-[#737B75]">${ds.lastUpdated}</td>
-                      <td class="py-3 px-3 text-[#737B75]">${ds.owner}</td>
-                      <td class="py-3 px-3">${statusBadge(ds.status)}</td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            </div>
-          ` : `
-            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-              ${filtered.map(ds => `
-                <div data-open-ds="${ds.id}" class="bg-white border border-[#E5E9E4] rounded-lg p-4 hover:border-[#263D35]/50 cursor-pointer flex flex-col justify-between">
-                  <div>
-                    <div class="flex items-center justify-between mb-2"><span class="px-1.5 py-0.5 text-[11px] font-mono bg-[#F0F2EF] border border-[#E5E9E4] rounded">${ds.format}</span>${statusBadge(ds.status)}</div>
-                    <h3 class="text-[15px] font-semibold text-[#202722]">${ds.name}</h3>
-                    <p class="text-[12px] text-[#737B75] mt-1">${ds.description}</p>
-                  </div>
-                  <div class="mt-4 pt-3 border-t border-[#E5E9E4] flex justify-between text-[12px] text-[#737B75]">
-                    <span class="tabular-nums font-medium text-[#202722]">${fmtNum(ds.records)} rows</span><span>${ds.category} · ${ds.lastUpdated}</span>
+          <div className="p-2">
+            {ACTIVITIES.map(a => {
+              const Icon = a.icon;
+              return (
+                <div key={a.id} className="flex items-start gap-2.5 px-2 py-2.5 rounded-md hover:bg-[#FAFBFA]">
+                  <div className="w-7 h-7 rounded-md bg-[#F0F2EF] flex items-center justify-center flex-shrink-0"><Icon size={13} style={{ color: a.color }} /></div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-[12.5px] text-[#202722] leading-snug">{a.text}</div>
+                    <div className="text-[11px] text-[#A0A7A1] mt-0.5">{a.time}</div>
                   </div>
                 </div>
-              `).join('')}
-            </div>
-          `}
-        </div>
-      `;
-      document.getElementById('all-ds-search').oninput = (e) => { state.dsSearch = e.target.value; renderDatasets(); };
-      document.getElementById('all-ds-cat').onchange = (e) => { state.dsCategory = e.target.value; renderDatasets(); };
-      document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { state.dsViewMode = b.getAttribute('data-view'); renderDatasets(); });
-      document.querySelectorAll('[data-open-ds]').forEach(el => el.onclick = () => { state.selectedDatasetId = el.getAttribute('data-open-ds'); state.activePage = 'dataset-detail'; renderApp(); });
-      document.getElementById('ds-create-btn').onclick = () => document.getElementById('create-dataset-modal').classList.remove('hidden');
-      document.getElementById('ds-export-all').onclick = () => {
-        downloadCsv('all_datasets.csv', ['Name', 'Category', 'Records', 'Format', 'Status'], filtered.map(d => [d.name, d.category, d.records, d.format, d.status]));
-        showToast('Export complete', `Exported ${filtered.length} datasets.`);
-      };
-      document.querySelectorAll('#app-main [data-nav]').forEach(el => el.onclick = () => { state.activePage = el.getAttribute('data-nav'); renderApp(); });
-      if (window.lucide) lucide.createIcons();
-    }
+              );
+            })}
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+};
 
-    function renderDatasetDetail() {
-      const ds = state.datasets.find(d => d.id === state.selectedDatasetId) || state.datasets[0];
-      const rows = state.transactions.filter(r => {
-        const q = state.detailSearch.toLowerCase();
-        const mQ = r.id.toLowerCase().includes(q) || r.customer.toLowerCase().includes(q) || r.category.toLowerCase().includes(q);
-        const mD = state.detailDept === 'All' || r.department === state.detailDept;
-        const mS = state.detailStatus === 'All' || r.status === state.detailStatus;
-        return mQ && mD && mS;
-      });
-      document.getElementById('app-main').innerHTML = `
-        <div class="space-y-5">
+// ── All Datasets ───────────────────────────────────────────────────
+const AllDatasets = ({ onNavigate, onToast }) => {
+  const [query, setQuery] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('All');
+  const [view, setView] = useState('table');
+  const [page, setPage] = useState(1);
+  const [selected, setSelected] = useState([]);
+
+  const categories = ['All', ...new Set(DATASETS_FULL.map(d => d.category))];
+  const filtered = DATASETS_FULL.filter(d => d.name.toLowerCase().includes(query.toLowerCase()) && (categoryFilter === 'All' || d.category === categoryFilter));
+  const pageSize = 6;
+  const paged = filtered.slice((page - 1) * pageSize, page * pageSize);
+
+  return (
+    <div className="p-5 lg:p-7 max-w-[1400px] mx-auto animate-[fadeIn_200ms_ease-out]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <div>
+          <h1 className="text-[24px] font-semibold text-[#202722]">All Datasets</h1>
+          <p className="text-[13px] text-[#737B75] mt-0.5">Manage, organize, and explore your structured data.</p>
+        </div>
+        <div className="flex gap-2">
+          <Button variant="secondary" icon={Download} onClick={() => onToast('Export started')}>Export</Button>
+          <Button variant="secondary" icon={Plus} onClick={() => onToast('Create dataset')}>Create</Button>
+          <Button icon={Upload} onClick={() => onNavigate('import')}>Import</Button>
+        </div>
+      </div>
+
+      <Card padded={false}>
+        <div className="flex flex-col md:flex-row md:items-center gap-2 p-4 border-b border-[#E5E9E4]">
+          <div className="flex-1 max-w-[320px]"><Input icon={Search} placeholder="Search datasets…" value={query} onChange={e => { setQuery(e.target.value); setPage(1); }} /></div>
+          <div className="flex items-center gap-2 flex-wrap">
+            <Dropdown trigger={<Button variant="secondary" icon={Filter}>{categoryFilter === 'All' ? 'All categories' : categoryFilter}<ChevronDown size={13} /></Button>} items={categories.map(c => ({ label: c, onClick: () => { setCategoryFilter(c); setPage(1); } }))} />
+            <div className="flex gap-0.5 p-0.5 bg-[#F7F8F6] rounded-md border border-[#E5E9E4]">
+              <button onClick={() => setView('table')} className={`p-1.5 rounded ${view === 'table' ? 'bg-white text-[#202722] shadow-sm' : 'text-[#A0A7A1]'}`}><List size={14} /></button>
+              <button onClick={() => setView('grid')} className={`p-1.5 rounded ${view === 'grid' ? 'bg-white text-[#202722] shadow-sm' : 'text-[#A0A7A1]'}`}><Grid3x3 size={14} /></button>
+            </div>
+          </div>
+        </div>
+
+        {view === 'table' ? (
+          <div className="overflow-x-auto">
+            <table className="w-full text-[13px]">
+              <thead>
+                <tr className="border-b border-[#E5E9E4] bg-[#FAFBFA]">
+                  <th className="w-9 px-4 py-2.5"><Checkbox checked={paged.length > 0 && paged.every(d => selected.includes(d.id))} onChange={() => setSelected(paged.every(d => selected.includes(d.id)) ? [] : paged.map(d => d.id))} /></th>
+                  <th className="text-left px-3 py-2.5 font-medium text-[#737B75] text-[12px]">Dataset</th>
+                  <th className="text-left px-3 py-2.5 font-medium text-[#737B75] text-[12px]">Category</th>
+                  <th className="text-right px-3 py-2.5 font-medium text-[#737B75] text-[12px]">Records</th>
+                  <th className="text-left px-3 py-2.5 font-medium text-[#737B75] text-[12px]">Format</th>
+                  <th className="text-left px-3 py-2.5 font-medium text-[#737B75] text-[12px]">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {paged.map(d => (
+                  <tr key={d.id} className="border-b border-[#EEF0ED] last:border-0 hover:bg-[#FAFBFA]">
+                    <td className="px-4 py-2.5"><Checkbox checked={selected.includes(d.id)} onChange={() => setSelected(s => s.includes(d.id) ? s.filter(x => x !== d.id) : [...s, d.id])} /></td>
+                    <td className="px-3 py-2.5">
+                      <button onClick={() => onNavigate('detail', d)} className="text-left">
+                        <div className="font-medium text-[#202722] hover:text-[#263D35]">{d.name}</div>
+                        <div className="text-[11.5px] text-[#A0A7A1] mt-0.5">{d.desc}</div>
+                      </button>
+                    </td>
+                    <td className="px-3 py-2.5"><Badge>{d.category}</Badge></td>
+                    <td className="px-3 py-2.5 text-right tabular-nums text-[#202722]">{d.records.toLocaleString()}</td>
+                    <td className="px-3 py-2.5"><span className="text-[11.5px] font-medium text-[#737B75] bg-[#F0F2EF] px-1.5 py-0.5 rounded">{d.format}</span></td>
+                    <td className="px-3 py-2.5"><StatusDot status={d.status} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 p-4">
+            {paged.map(d => (
+              <button key={d.id} onClick={() => onNavigate('detail', d)} className="text-left p-4 border border-[#E5E9E4] rounded-lg hover:border-[#C9D0C9] transition-all">
+                <div className="flex items-start justify-between mb-2">
+                  <div className="w-8 h-8 rounded-md bg-[#E8EFEA] flex items-center justify-center"><Database size={15} className="text-[#263D35]" /></div>
+                  <Badge>{d.format}</Badge>
+                </div>
+                <div className="font-medium text-[13.5px] text-[#202722] mb-1">{d.name}</div>
+                <div className="text-[12px] text-[#737B75] mb-3 line-clamp-2">{d.desc}</div>
+                <div className="flex items-center justify-between pt-3 border-t border-[#F0F2EF]">
+                  <div className="text-[11.5px] text-[#A0A7A1]">{d.records.toLocaleString()} records</div>
+                  <StatusDot status={d.status} />
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+
+        <Pagination current={page} total={filtered.length} pageSize={pageSize} onChange={setPage} />
+      </Card>
+    </div>
+  );
+};
+
+// ── Dataset Detail ─────────────────────────────────────────────────
+const DatasetDetail = ({ dataset, onBack, onToast }) => {
+  const [tab, setTab] = useState('preview');
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+
+  const filtered = TX_DATA.filter(r => Object.values(r).some(v => String(v).toLowerCase().includes(search.toLowerCase())));
+  const pageSize = 6;
+  const paged = filtered.slice((page - 1) * pageSize, page * pageSize);
+  const tabs = [{ id: 'preview', label: 'Data Preview' }, { id: 'overview', label: 'Overview' }, { id: 'schema', label: 'Schema' }, { id: 'analysis', label: 'Analysis' }, { id: 'history', label: 'History' }];
+
+  return (
+    <div className="p-5 lg:p-7 max-w-[1400px] mx-auto animate-[fadeIn_200ms_ease-out]">
+      <button onClick={onBack} className="flex items-center gap-1.5 text-[12.5px] text-[#737B75] hover:text-[#202722] mb-4"><ArrowLeft size={14} /> Back to datasets</button>
+
+      <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 mb-5">
+        <div className="flex items-start gap-3">
+          <div className="w-10 h-10 rounded-lg bg-[#E8EFEA] flex items-center justify-center"><Database size={18} className="text-[#263D35]" /></div>
           <div>
-            <button data-nav="datasets" class="inline-flex items-center gap-1.5 text-[12px] text-[#737B75] hover:text-[#202722] mb-2"><i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to All Datasets</button>
-            <div class="flex flex-col md:flex-row md:items-start justify-between gap-3">
+            <h1 className="text-[22px] font-semibold text-[#202722]">{dataset?.name || 'Monthly Sales Report'}</h1>
+            <p className="text-[13px] text-[#737B75] mt-0.5">{dataset?.desc || 'Aggregated monthly sales by region and product line'}</p>
+            <div className="flex items-center gap-3 mt-2 text-[12px] text-[#A0A7A1]">
+              <span className="inline-flex items-center gap-1"><Clock size={11} /> Updated {dataset?.updated || '2h ago'}</span>
+              <span>·</span>
+              <span>{(dataset?.records || 12450).toLocaleString()} records</span>
+              <span>·</span>
+              <span>{dataset?.format || 'CSV'}</span>
+            </div>
+          </div>
+        </div>
+        <div className="flex gap-2">
+          <Button variant="secondary" icon={Download} onClick={() => onToast('Export started')}>Export</Button>
+          <Button icon={Sparkles} onClick={() => onToast('Opening in AI Analysis')}>Analyze</Button>
+        </div>
+      </div>
+
+      <Card padded={false}>
+        <div className="px-4"><Tabs tabs={tabs} active={tab} onChange={setTab} /></div>
+
+        {tab === 'preview' && (
+          <>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 p-4 border-b border-[#E5E9E4]">
+              <div className="flex-1 max-w-[280px]"><Input icon={Search} placeholder="Search records…" value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} className="h-8 text-[12.5px]" /></div>
+              <div className="flex items-center gap-2 text-[12px] text-[#737B75] ml-auto"><Filter size={12} /> {filtered.length} rows</div>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-[13px]">
+                <thead>
+                  <tr className="border-b border-[#E5E9E4] bg-[#FAFBFA]">
+                    {['Transaction ID', 'Date', 'Customer', 'Category', 'Amount', 'Department', 'Status'].map(h => (
+                      <th key={h} className={`px-3 py-2.5 font-medium text-[#737B75] text-[12px] ${h === 'Amount' ? 'text-right' : 'text-left'}`}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {paged.map(r => (
+                    <tr key={r.id} className="border-b border-[#EEF0ED] last:border-0 hover:bg-[#FAFBFA]">
+                      <td className="px-3 py-2.5 font-medium text-[#202722]">{r.id}</td>
+                      <td className="px-3 py-2.5 text-[#737B75]">{r.date}</td>
+                      <td className="px-3 py-2.5 text-[#202722]">{r.customer}</td>
+                      <td className="px-3 py-2.5"><Badge>{r.category}</Badge></td>
+                      <td className="px-3 py-2.5 text-right tabular-nums">${r.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+                      <td className="px-3 py-2.5 text-[#737B75]">{r.dept}</td>
+                      <td className="px-3 py-2.5"><StatusDot status={r.status} /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <Pagination current={page} total={filtered.length} pageSize={pageSize} onChange={setPage} />
+          </>
+        )}
+
+        {tab === 'overview' && (
+          <div className="p-5 grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div className="lg:col-span-2">
+              <Card>
+                <h3 className="text-[14px] font-semibold text-[#202722] mb-3">Record distribution</h3>
+                <div style={{ height: 220 }}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={[{ name: 'Software', value: 4200 }, { name: 'Consulting', value: 3100 }, { name: 'Hardware', value: 2600 }, { name: 'Support', value: 1650 }, { name: 'Other', value: 900 }]} margin={{ top: 5, right: 8, left: -12, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="2 4" stroke="#EEF0ED" vertical={false} />
+                      <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#A0A7A1' }} axisLine={false} tickLine={false} />
+                      <YAxis tick={{ fontSize: 11, fill: '#A0A7A1' }} axisLine={false} tickLine={false} />
+                      <Tooltip cursor={{ fill: '#F7F8F6' }} />
+                      <Bar dataKey="value" fill="#263D35" radius={[3, 3, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </Card>
+            </div>
+            <Card>
+              <h3 className="text-[14px] font-semibold text-[#202722] mb-3">Data quality</h3>
+              <div className="text-center py-3 mb-3">
+                <div className="text-[34px] font-semibold text-[#263D35] leading-none">96.4</div>
+                <div className="text-[11.5px] text-[#A0A7A1] mt-1">Quality score</div>
+              </div>
+              {[{ l: 'Total rows', v: '12,450' }, { l: 'Total columns', v: '7' }, { l: 'Missing values', v: '312', c: '#A67C00' }, { l: 'Duplicate records', v: '48', c: '#A65B5B' }].map(r => (
+                <div key={r.l} className="flex justify-between text-[12.5px] py-1.5">
+                  <span className="text-[#737B75]">{r.l}</span>
+                  <span className="font-medium tabular-nums" style={{ color: r.c || '#202722' }}>{r.v}</span>
+                </div>
+              ))}
+            </Card>
+          </div>
+        )}
+
+        {tab === 'schema' && (
+          <div className="overflow-x-auto">
+            <table className="w-full text-[13px]">
+              <thead><tr className="bg-[#FAFBFA] border-b border-[#E5E9E4]">{['Column', 'Type', 'Nullable', 'Unique', 'Missing'].map(h => <th key={h} className="text-left px-4 py-2.5 font-medium text-[#737B75] text-[12px]">{h}</th>)}</tr></thead>
+              <tbody>
+                {[{ n: 'Transaction ID', t: 'string', nu: false, u: true, m: 0 }, { n: 'Date', t: 'date', nu: false, u: false, m: 0 }, { n: 'Customer', t: 'string', nu: false, u: false, m: 12 }, { n: 'Category', t: 'enum', nu: false, u: false, m: 0 }, { n: 'Amount', t: 'decimal', nu: false, u: false, m: 300 }, { n: 'Department', t: 'string', nu: true, u: false, m: 0 }, { n: 'Status', t: 'enum', nu: false, u: false, m: 0 }].map(c => (
+                  <tr key={c.n} className="border-b border-[#EEF0ED] last:border-0 hover:bg-[#FAFBFA]">
+                    <td className="px-4 py-2.5 font-medium text-[#202722]">{c.n}</td>
+                    <td className="px-4 py-2.5"><span className="text-[11.5px] font-mono text-[#737B75] bg-[#F0F2EF] px-1.5 py-0.5 rounded">{c.t}</span></td>
+                    <td className="px-4 py-2.5 text-[#737B75]">{c.nu ? 'Yes' : 'No'}</td>
+                    <td className="px-4 py-2.5 text-[#737B75]">{c.u ? 'Yes' : 'No'}</td>
+                    <td className="px-4 py-2.5 tabular-nums text-[#737B75]">{c.m}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {tab === 'analysis' && (
+          <div className="p-5 space-y-4">
+            <div className="flex items-start gap-3 p-4 bg-[#E8EFEA] rounded-lg border border-[#D5E0D7]">
+              <Sparkles size={16} className="text-[#263D35] flex-shrink-0 mt-0.5" />
               <div>
-                <div class="flex flex-wrap items-center gap-2.5"><h1 class="text-[24px] font-semibold text-[#202722]">${ds.name}</h1>${statusBadge(ds.status)}</div>
-                <p class="text-[13px] text-[#737B75] mt-1 max-w-2xl">${ds.description}</p>
-              </div>
-              <div class="flex items-center gap-2">
-                <button id="detail-export-btn" class="h-9 px-3.5 text-[13px] font-medium rounded-md bg-white border border-[#E5E9E4] hover:bg-[#F0F2EF] inline-flex items-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i> Export</button>
-                <button id="detail-analyze-btn" class="h-9 px-3.5 text-[13px] font-medium rounded-md bg-[#263D35] text-white hover:bg-[#1D302A] inline-flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Analyze</button>
+                <div className="flex items-center gap-2 mb-1"><span className="text-[13px] font-semibold text-[#263D35]">AI Insight</span><Badge variant="info">AI generated</Badge></div>
+                <p className="text-[12.5px] text-[#3D4A42] leading-relaxed">This dataset shows a healthy distribution across software and consulting categories. Amount column has 300 missing values (2.4%) which may need attention before financial reporting.</p>
               </div>
             </div>
           </div>
+        )}
 
-          <div class="border-b border-[#E5E9E4] flex items-center gap-6 overflow-x-auto">
-            ${['preview', 'overview', 'schema', 'history'].map(t => `<button data-dtab="${t}" class="pb-2.5 text-[13px] font-medium border-b-2 capitalize ${state.detailTab === t ? 'border-[#263D35] text-[#202722]' : 'border-transparent text-[#737B75] hover:text-[#202722]'}">${t === 'preview' ? 'Data Preview' : t}</button>`).join('')}
+        {tab === 'history' && (
+          <div className="p-5">
+            {[{ a: 'Sarah Chen', t: 'Updated 312 records', time: '2h ago', icon: RefreshCw }, { a: 'AI Analysis', t: 'Ran revenue trend analysis', time: '3h ago', icon: Sparkles }, { a: 'Alex Morgan', t: 'Imported new file (v3)', time: '1d ago', icon: UploadCloud }].map((h, i) => (
+              <div key={i} className="flex gap-3 py-2">
+                <div className="w-7 h-7 rounded-full bg-[#F0F2EF] flex items-center justify-center"><h.icon size={12} className="text-[#737B75]" /></div>
+                <div><div className="text-[12.5px] text-[#202722]"><span className="font-medium">{h.a}</span> · {h.t}</div><div className="text-[11px] text-[#A0A7A1] mt-0.5">{h.time}</div></div>
+              </div>
+            ))}
           </div>
+        )}
+      </Card>
+    </div>
+  );
+};
 
-          ${state.detailTab === 'preview' ? `
-            <div class="grid grid-cols-1 xl:grid-cols-4 gap-4 items-start">
-              <div class="xl:col-span-3 bg-white border border-[#E5E9E4] rounded-lg overflow-hidden">
-                <div class="p-3 border-b border-[#E5E9E4] bg-[#F7F8F6] flex flex-wrap gap-2">
-                  <input id="detail-search-in" type="text" value="${state.detailSearch}" placeholder="Search records..." class="h-8 px-3 text-[12px] bg-white border border-[#E5E9E4] rounded-md w-48" />
-                  <select id="detail-dept-sel" class="h-8 px-2 text-[12px] bg-white border border-[#E5E9E4] rounded-md">
-                    <option value="All">Dept: All</option>
-                    ${['Sales', 'Finance', 'Operations', 'Engineering', 'Marketing', 'Customer Success'].map(d => `<option ${state.detailDept === d ? 'selected' : ''} value="${d}">${d}</option>`).join('')}
-                  </select>
-                  <select id="detail-status-sel" class="h-8 px-2 text-[12px] bg-white border border-[#E5E9E4] rounded-md">
-                    <option value="All">Status: All</option>
-                    ${['Completed', 'Pending', 'Flagged', 'Refunded'].map(s => `<option ${state.detailStatus === s ? 'selected' : ''} value="${s}">${s}</option>`).join('')}
-                  </select>
-                </div>
-                <div class="overflow-x-auto">
-                  <table class="w-full text-left border-collapse text-[13px]">
-                    <thead><tr class="bg-[#F0F2EF] border-b border-[#E5E9E4] text-[12px] font-medium text-[#737B75]">
-                      <th class="py-2 px-3 border-r border-[#E5E9E4]">Transaction ID</th><th class="py-2 px-3 border-r border-[#E5E9E4]">Date</th><th class="py-2 px-3 border-r border-[#E5E9E4]">Customer</th><th class="py-2 px-3 border-r border-[#E5E9E4]">Category</th><th class="py-2 px-3 border-r border-[#E5E9E4]">Amount</th><th class="py-2 px-3 border-r border-[#E5E9E4]">Department</th><th class="py-2 px-3">Status</th>
-                    </tr></thead>
-                    <tbody class="divide-y divide-[#E5E9E4]">
-                      ${rows.map(r => `
-                        <tr class="hover:bg-[#F7F8F6]">
-                          <td class="py-2.5 px-3 border-r border-[#E5E9E4] font-mono text-[12px]">${r.id}</td>
-                          <td class="py-2.5 px-3 border-r border-[#E5E9E4] tabular-nums text-[#737B75]">${r.date}</td>
-                          <td class="py-2.5 px-3 border-r border-[#E5E9E4] font-medium">${r.customer}</td>
-                          <td class="py-2.5 px-3 border-r border-[#E5E9E4] text-[#737B75]">${r.category}</td>
-                          <td class="py-2.5 px-3 border-r border-[#E5E9E4] tabular-nums font-medium">${fmtUsd(r.amount)}</td>
-                          <td class="py-2.5 px-3 border-r border-[#E5E9E4] text-[#737B75]">${r.department}</td>
-                          <td class="py-2.5 px-3">${statusBadge(r.status)}</td>
-                        </tr>
-                      `).join('')}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-              <div class="bg-white border border-[#E5E9E4] rounded-lg p-4 space-y-3">
-                <div class="flex justify-between"><h3 class="text-[14px] font-semibold">Dataset Health</h3><span class="text-[13px] font-semibold text-[#263D35] tabular-nums">${ds.qualityScore}%</span></div>
-                <div class="w-full h-1.5 bg-[#F0F2EF] rounded-full overflow-hidden"><div class="h-full bg-[#263D35]" style="width:${ds.qualityScore}%"></div></div>
-                <div class="space-y-2 text-[13px]">
-                  <div class="flex justify-between py-1.5 border-b border-[#E5E9E4]"><span class="text-[#737B75]">Total rows</span><span class="font-medium tabular-nums">${fmtNum(ds.records)}</span></div>
-                  <div class="flex justify-between py-1.5 border-b border-[#E5E9E4]"><span class="text-[#737B75]">Total columns</span><span class="font-medium tabular-nums">${ds.columns}</span></div>
-                  <div class="flex justify-between py-1.5 border-b border-[#E5E9E4]"><span class="text-[#737B75]">Missing values</span><span class="font-medium tabular-nums">${ds.missingValues}</span></div>
-                  <div class="flex justify-between py-1.5"><span class="text-[#737B75]">Duplicate records</span><span class="font-medium tabular-nums">${ds.duplicateRecords}</span></div>
-                </div>
-                <button id="clean-ds-btn" class="w-full h-9 rounded-md bg-[#263D35] text-white text-[13px] font-medium hover:bg-[#1D302A]">Clean & Validate</button>
-              </div>
-            </div>
-          ` : `
-            <div class="bg-white border border-[#E5E9E4] rounded-lg p-5 text-[13px] text-[#737B75]">
-              Showing ${state.detailTab} metadata for <strong class="text-[#202722]">${ds.name}</strong> (${fmtNum(ds.records)} records, format ${ds.format}, owner ${ds.owner}).
-            </div>
-          `}
+// ── AI Analysis ────────────────────────────────────────────────────
+const AIAnalysis = ({ onToast }) => {
+  const [query, setQuery] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [showResult, setShowResult] = useState(true);
+
+  const runAnalysis = () => {
+    if (!query.trim()) return;
+    setLoading(true); setShowResult(false);
+    setTimeout(() => { setLoading(false); setShowResult(true); }, 800);
+  };
+
+  return (
+    <div className="h-[calc(100vh-56px)] flex animate-[fadeIn_200ms_ease-out]">
+      <div className="hidden lg:flex flex-col w-[260px] border-r border-[#E5E9E4] bg-white flex-shrink-0">
+        <div className="p-3 border-b border-[#E5E9E4]">
+          <label className="text-[11px] font-semibold text-[#A0A7A1] uppercase tracking-wider mb-2 block">Dataset</label>
+          <button className="w-full flex items-center gap-2 px-2.5 py-2 border border-[#E5E9E4] rounded-md hover:bg-[#F7F8F6] text-[12.5px]">
+            <Database size={14} className="text-[#263D35]" />
+            <span className="flex-1 text-left font-medium text-[#202722]">Monthly Sales Report</span>
+            <ChevronDown size={13} className="text-[#A0A7A1]" />
+          </button>
         </div>
-      `;
-      document.querySelectorAll('[data-dtab]').forEach(b => b.onclick = () => { state.detailTab = b.getAttribute('data-dtab'); renderDatasetDetail(); });
-      document.querySelectorAll('#app-main [data-nav]').forEach(el => el.onclick = () => { state.activePage = el.getAttribute('data-nav'); renderApp(); });
-      const si = document.getElementById('detail-search-in'); if (si) si.oninput = e => { state.detailSearch = e.target.value; renderDatasetDetail(); };
-      const dd = document.getElementById('detail-dept-sel'); if (dd) dd.onchange = e => { state.detailDept = e.target.value; renderDatasetDetail(); };
-      const dsSel = document.getElementById('detail-status-sel'); if (dsSel) dsSel.onchange = e => { state.detailStatus = e.target.value; renderDatasetDetail(); };
-      const cb = document.getElementById('clean-ds-btn');
-      if (cb) cb.onclick = () => { ds.missingValues = 0; ds.duplicateRecords = 0; ds.qualityScore = 99.9; ds.status = 'Verified'; renderDatasetDetail(); showToast('Validation complete', 'Resolved missing values and duplicates.'); };
-      document.getElementById('detail-export-btn').onclick = () => {
-        downloadCsv(`${ds.name.toLowerCase().replace(/\s+/g, '_')}.csv`, ['ID', 'Date', 'Customer', 'Category', 'Amount', 'Department', 'Status'], rows.map(r => [r.id, r.date, r.customer, r.category, r.amount, r.department, r.status]));
-        showToast('CSV exported');
-      };
-      document.getElementById('detail-analyze-btn').onclick = () => { state.aiDatasetId = ds.id; state.activePage = 'ai-analysis'; renderApp(); };
-      if (window.lucide) lucide.createIcons();
-    }
+        <div className="flex-1 overflow-y-auto p-2">
+          <div className="px-2 py-2 text-[11px] font-semibold text-[#A0A7A1] uppercase tracking-wider">History</div>
+          {AI_HISTORY.map((h, i) => (
+            <button key={h.id} className={`w-full text-left px-2.5 py-2 rounded-md mb-0.5 ${i === 0 ? 'bg-[#E8EFEA]' : 'hover:bg-[#F7F8F6]'}`}>
+              <div className="text-[12.5px] text-[#202722] line-clamp-2">{h.query}</div>
+              <div className="text-[11px] text-[#A0A7A1] mt-0.5">{h.dataset} · {h.time}</div>
+            </button>
+          ))}
+        </div>
+      </div>
 
-    function renderAIAnalysis() {
-      const ds = state.datasets.find(d => d.id === state.aiDatasetId) || state.datasets[0];
-      const res = PRESET_ANALYSES[state.aiPrompt] || PRESET_ANALYSES['Analyze monthly revenue trends'];
-      document.getElementById('app-main').innerHTML = `
-        <div class="space-y-4">
+      <div className="flex-1 overflow-y-auto bg-[#F7F8F6]">
+        <div className="p-5 lg:p-7 max-w-[900px] mx-auto">
+          <div className="mb-5">
+            <h1 className="text-[22px] font-semibold text-[#202722]">AI Data Analysis</h1>
+            <p className="text-[13px] text-[#737B75] mt-0.5">Explore your datasets and discover meaningful insights.</p>
+          </div>
+
+          <Card className="mb-4">
+            <div className="flex items-start gap-3">
+              <div className="w-7 h-7 rounded-md bg-[#E8EFEA] flex items-center justify-center flex-shrink-0 mt-0.5"><Sparkles size={14} className="text-[#263D35]" /></div>
+              <div className="flex-1">
+                <textarea value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); runAnalysis(); } }} placeholder="Ask a question about your data…" rows={2} className="w-full resize-none border-0 text-[13.5px] focus:outline-none bg-transparent" />
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#F0F2EF]">
+                  <span className="text-[11.5px] text-[#A0A7A1]">Press Enter to run</span>
+                  <Button size="sm" icon={loading ? RefreshCw : Sparkles} onClick={runAnalysis} disabled={loading}>{loading ? 'Analyzing…' : 'Run analysis'}</Button>
+                </div>
+              </div>
+            </div>
+          </Card>
+
+          <div className="flex flex-wrap gap-1.5 mb-5">
+            {['Analyze monthly revenue trends', 'Identify unusual transactions', 'Group expenses by department', 'Find duplicate customer records'].map(p => (
+              <button key={p} onClick={() => { setQuery(p); setTimeout(runAnalysis, 50); }} className="text-[11.5px] text-[#737B75] hover:text-[#202722] px-2.5 py-1 bg-white border border-[#E5E9E4] rounded-full hover:border-[#C9D0C9]">{p}</button>
+            ))}
+          </div>
+
+          {loading ? (
+            <div className="space-y-3">{[1, 2, 3].map(i => <div key={i} className="h-20 bg-white border border-[#E5E9E4] rounded-lg animate-pulse" />)}</div>
+          ) : showResult && (
+            <div className="space-y-4">
+              <Card>
+                <div className="flex items-center gap-2 mb-3"><h2 className="text-[14px] font-semibold text-[#202722]">Executive Summary</h2><Badge variant="info">AI generated</Badge></div>
+                <p className="text-[13px] text-[#3D4A42] leading-relaxed">Revenue has shown consistent month-over-month growth over the last 6 months, with November reaching its highest point at <strong>$56,900</strong> — a 35% increase compared to June.</p>
+              </Card>
+              <Card>
+                <h2 className="text-[14px] font-semibold text-[#202722] mb-3">Key Findings</h2>
+                {['Revenue grew 35% between June and November.', 'Software transactions generate the highest average order value at $14,200.', 'Consulting revenue is concentrated in the Sales department.'].map((f, i) => (
+                  <div key={i} className="flex gap-2.5 mb-2.5">
+                    <div className="w-4 h-4 rounded-full bg-[#E8EFEA] text-[#263D35] flex items-center justify-center text-[10px] font-semibold flex-shrink-0 mt-0.5">{i+1}</div>
+                    <p className="text-[12.5px] text-[#3D4A42]">{f}</p>
+                  </div>
+                ))}
+              </Card>
+              <Card>
+                <div className="flex items-center justify-between mb-3">
+                  <div><h2 className="text-[14px] font-semibold text-[#202722]">Monthly Revenue</h2><p className="text-[11.5px] text-[#A0A7A1] mt-0.5">Jun – Nov 2024</p></div>
+                  <Badge variant="neutral">Calculated</Badge>
+                </div>
+                <div style={{ height: 200 }}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={revenueTrend} margin={{ top: 5, right: 8, left: -12, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="2 4" stroke="#EEF0ED" vertical={false} />
+                      <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#A0A7A1' }} axisLine={false} tickLine={false} />
+                      <YAxis tick={{ fontSize: 11, fill: '#A0A7A1' }} axisLine={false} tickLine={false} tickFormatter={v => `$${(v/1000).toFixed(0)}k`} />
+                      <Tooltip formatter={(v) => [`$${v.toLocaleString()}`, 'Revenue']} />
+                      <Bar dataKey="revenue" fill="#263D35" radius={[3, 3, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </Card>
+              <Card>
+                <div className="flex items-center gap-2 mb-3"><h2 className="text-[14px] font-semibold text-[#202722]">Recommendations</h2><Badge variant="info">AI generated</Badge></div>
+                {['Increase investment in software category marketing.', 'Investigate the 7.5% October acceleration.', 'Consider expanding consulting offerings.'].map((r, i) => (
+                  <div key={i} className="flex gap-2.5 mb-2">
+                    <CheckCircle2 size={13} className="text-[#5B8A5B] flex-shrink-0 mt-0.5" />
+                    <p className="text-[12.5px] text-[#3D4A42]">{r}</p>
+                  </div>
+                ))}
+              </Card>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ── Import Data ────────────────────────────────────────────────────
+const ImportData = ({ onToast, onNavigate }) => {
+  const [step, setStep] = useState(1);
+  const [uploaded, setUploaded] = useState(false);
+  const [progress, setProgress] = useState(0);
+
+  const startUpload = () => {
+    setUploaded(true); setProgress(0);
+    let p = 0;
+    const iv = setInterval(() => { p += 15; setProgress(Math.min(100, p)); if (p >= 100) clearInterval(iv); }, 120);
+  };
+
+  const steps = [{ n: 1, label: 'Upload file' }, { n: 2, label: 'Preview data' }, { n: 3, label: 'Configure columns' }, { n: 4, label: 'Confirm import' }];
+
+  return (
+    <div className="p-5 lg:p-7 max-w-[900px] mx-auto animate-[fadeIn_200ms_ease-out]">
+      <div className="mb-6">
+        <h1 className="text-[24px] font-semibold text-[#202722]">Import Data</h1>
+        <p className="text-[13px] text-[#737B75] mt-0.5">Upload CSV, XLSX, or JSON files to your workspace.</p>
+      </div>
+
+      <div className="flex items-center mb-6 overflow-x-auto pb-2">
+        {steps.map((s, i) => (
+          <React.Fragment key={s.n}>
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <div className={`w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-semibold ${step > s.n ? 'bg-[#263D35] text-white' : step === s.n ? 'bg-[#E8EFEA] text-[#263D35] ring-2 ring-[#263D35]' : 'bg-[#F0F2EF] text-[#A0A7A1]'}`}>{step > s.n ? <Check size={13} /> : s.n}</div>
+              <span className={`text-[12.5px] font-medium whitespace-nowrap ${step >= s.n ? 'text-[#202722]' : 'text-[#A0A7A1]'}`}>{s.label}</span>
+            </div>
+            {i < steps.length - 1 && <div className={`flex-1 h-px mx-3 min-w-8 ${step > s.n ? 'bg-[#263D35]' : 'bg-[#E5E9E4]'}`} />}
+          </React.Fragment>
+        ))}
+      </div>
+
+      <Card>
+        {step === 1 && !uploaded && (
+          <div className="border-2 border-dashed border-[#E5E9E4] rounded-lg p-10 text-center bg-[#FAFBFA]">
+            <div className="w-12 h-12 rounded-full bg-[#E8EFEA] flex items-center justify-center mx-auto mb-4"><UploadCloud size={22} className="text-[#263D35]" /></div>
+            <div className="text-[14px] font-medium text-[#202722] mb-1">Drag and drop your file here</div>
+            <div className="text-[12.5px] text-[#737B75] mb-4">or click below to browse files</div>
+            <Button onClick={startUpload}>Browse files</Button>
+            <div className="mt-5 pt-4 border-t border-[#E5E9E4] flex items-center justify-center gap-4 text-[11.5px] text-[#A0A7A1]">
+              <span className="inline-flex items-center gap-1.5"><FileText size={12} /> CSV</span>
+              <span className="inline-flex items-center gap-1.5"><FileSpreadsheet size={12} /> XLSX</span>
+              <span className="inline-flex items-center gap-1.5"><FileJson size={12} /> JSON</span>
+            </div>
+          </div>
+        )}
+
+        {step === 1 && uploaded && (
           <div>
-            <h1 class="text-[24px] font-semibold tracking-tight text-[#202722]">AI Data Analysis</h1>
-            <p class="text-[13px] text-[#737B75] mt-1">Explore your datasets and discover meaningful insights.</p>
-          </div>
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            <div class="lg:col-span-3 space-y-4">
-              <div class="bg-white border border-[#E5E9E4] rounded-lg p-3.5 space-y-2">
-                <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#737B75]">Target Dataset</label>
-                <select id="ai-ds-select" class="w-full h-9 px-2.5 text-[13px] bg-[#F7F8F6] border border-[#E5E9E4] rounded-md">
-                  ${state.datasets.map(d => `<option ${d.id === state.aiDatasetId ? 'selected' : ''} value="${d.id}">${d.name}</option>`).join('')}
-                </select>
-              </div>
-              <div class="bg-white border border-[#E5E9E4] rounded-lg p-3.5 space-y-1">
-                <div class="text-[11px] font-semibold uppercase tracking-wider text-[#737B75] mb-2">Prompt Library</div>
-                ${Object.keys(PRESET_ANALYSES).map(p => `<button data-ai-prompt="${p}" class="w-full text-left p-2 rounded text-[12px] ${state.aiPrompt === p ? 'bg-[#E8EFEA] text-[#263D35] font-medium' : 'hover:bg-[#F7F8F6]'}">${p}</button>`).join('')}
-              </div>
+            <div className="flex items-center gap-3 p-3 border border-[#E5E9E4] rounded-lg mb-4">
+              <div className="w-9 h-9 rounded-md bg-[#E8EFEA] flex items-center justify-center"><FileText size={16} className="text-[#263D35]" /></div>
+              <div className="flex-1"><div className="text-[13px] font-medium text-[#202722]">monthly_sales_november.csv</div><div className="text-[11.5px] text-[#A0A7A1]">2.4 MB · CSV</div></div>
+              {progress === 100 ? <Badge variant="success"><CheckCircle2 size={11} /> Ready</Badge> : <span className="text-[12px] font-medium text-[#737B75]">{progress}%</span>}
             </div>
-            <div class="lg:col-span-6 space-y-4">
-              <form id="ai-form" class="bg-white border border-[#E5E9E4] rounded-lg p-4 flex gap-2">
-                <input id="ai-input" type="text" value="${state.aiPrompt}" class="flex-1 h-9 px-3 text-[13px] bg-[#F7F8F6] border border-[#E5E9E4] rounded-md focus:outline-none focus:bg-white focus:border-[#263D35]" />
-                <button type="submit" class="h-9 px-3.5 rounded-md bg-[#263D35] text-white text-[13px] font-medium hover:bg-[#1D302A]">Run Analysis</button>
-              </form>
-              <div class="bg-white border border-[#E5E9E4] rounded-lg p-5">
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded bg-[#E8EFEA] text-[#263D35] mb-2">AI-Generated Narrative</span>
-                <h2 class="text-[16px] font-semibold text-[#202722] mb-1">Executive Summary</h2>
-                <p class="text-[13px] text-[#202722] leading-relaxed">${res.summary}</p>
-              </div>
-              <div class="bg-white border border-[#E5E9E4] rounded-lg p-4">
-                <div class="flex items-center justify-between mb-3">
-                  <h3 class="text-[14px] font-semibold">Statistical Metrics</h3>
-                  <span class="px-2 py-0.5 text-[11px] font-mono rounded bg-[#F0F2EF] border border-[#E5E9E4]">Calculated Results</span>
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                  ${res.metrics.map(m => `<div class="p-3 rounded-md bg-[#F7F8F6] border border-[#E5E9E4]"><div class="text-[11px] text-[#737B75]">${m.label}</div><div class="text-[18px] font-semibold tabular-nums mt-0.5">${m.value}</div><div class="text-[11px] text-[#A0A7A1]">${m.note}</div></div>`).join('')}
-                </div>
-              </div>
-              <div class="bg-white border border-[#E5E9E4] rounded-lg p-4">
-                <div class="relative h-56"><canvas id="ai-chart"></canvas></div>
-              </div>
-            </div>
-            <div class="lg:col-span-3 bg-white border border-[#E5E9E4] rounded-lg p-4 space-y-2.5 text-[12px]">
-              <div class="text-[11px] font-semibold uppercase tracking-wider text-[#737B75]">Dataset Context</div>
-              <div class="text-[14px] font-semibold text-[#202722]">${ds.name}</div>
-              <div class="text-[#737B75]">${ds.description}</div>
-              <div class="pt-2 border-t border-[#E5E9E4] flex justify-between"><span class="text-[#737B75]">Records</span><span class="font-medium tabular-nums">${fmtNum(ds.records)}</span></div>
-              <div class="flex justify-between"><span class="text-[#737B75]">Quality Score</span><span class="font-medium text-[#1F513F]">${ds.qualityScore}%</span></div>
+            {progress < 100 && <div className="h-1 bg-[#F0F2EF] rounded-full overflow-hidden mb-4"><div className="h-full bg-[#263D35] transition-all" style={{ width: `${progress}%` }} /></div>}
+            <div className="flex justify-end gap-2">
+              <Button variant="secondary" onClick={() => { setUploaded(false); setProgress(0); }}>Re-upload</Button>
+              <Button onClick={() => setStep(2)} disabled={progress < 100}>Continue</Button>
             </div>
           </div>
-        </div>
-      `;
-      document.getElementById('ai-ds-select').onchange = e => { state.aiDatasetId = e.target.value; renderAIAnalysis(); };
-      document.querySelectorAll('[data-ai-prompt]').forEach(b => b.onclick = () => { state.aiPrompt = b.getAttribute('data-ai-prompt'); renderAIAnalysis(); });
-      document.getElementById('ai-form').onsubmit = e => { e.preventDefault(); state.aiPrompt = document.getElementById('ai-input').value; renderAIAnalysis(); };
+        )}
 
-      const ctx = document.getElementById('ai-chart');
-      if (activeChartInstance) activeChartInstance.destroy();
-      if (ctx && window.Chart) {
-        activeChartInstance = new Chart(ctx, {
-          type: 'bar',
-          data: { labels: res.labels, datasets: [{ data: res.values, backgroundColor: '#263D35', borderRadius: 4 }] },
-          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { grid: { color: '#E5E9E4' } } } }
-        });
-      }
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function renderImport() {
-      document.getElementById('app-main').innerHTML = `
-        <div class="max-w-3xl space-y-6">
+        {step === 2 && (
           <div>
-            <h1 class="text-[24px] font-semibold text-[#202722]">Import Data</h1>
-            <p class="text-[13px] text-[#737B75] mt-1">Ingest CSV, XLSX, or JSON files with automated schema validation.</p>
+            <h3 className="text-[14px] font-semibold text-[#202722] mb-3">Preview data</h3>
+            <div className="overflow-x-auto border border-[#E5E9E4] rounded-lg mb-4">
+              <table className="w-full text-[12.5px]">
+                <thead><tr className="bg-[#FAFBFA] border-b border-[#E5E9E4]">{['Transaction ID', 'Date', 'Customer', 'Category', 'Amount'].map(h => <th key={h} className="text-left px-3 py-2 font-medium text-[#737B75]">{h}</th>)}</tr></thead>
+                <tbody>{TX_DATA.slice(0, 5).map(r => <tr key={r.id} className="border-b border-[#EEF0ED] last:border-0"><td className="px-3 py-2 font-medium">{r.id}</td><td className="px-3 py-2 text-[#737B75]">{r.date}</td><td className="px-3 py-2">{r.customer}</td><td className="px-3 py-2"><Badge>{r.category}</Badge></td><td className="px-3 py-2 text-right tabular-nums">${r.amount.toLocaleString()}</td></tr>)}</tbody>
+              </table>
+            </div>
+            <div className="flex justify-between"><Button variant="secondary" icon={ArrowLeft} onClick={() => setStep(1)}>Back</Button><Button onClick={() => setStep(3)}>Continue</Button></div>
           </div>
-          <div class="bg-white border border-[#E5E9E4] rounded-lg p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-[13px]">
-            ${['1. Upload file', '2. Preview data', '3. Configure', '4. Confirm'].map((s, i) => `
-              <div class="flex items-center gap-2 ${state.importStep === i + 1 ? 'font-semibold text-[#263D35]' : 'text-[#737B75]'}">${s}</div>
-            `).join('')}
+        )}
+
+        {step === 3 && (
+          <div>
+            <h3 className="text-[14px] font-semibold text-[#202722] mb-3">Configure columns</h3>
+            {[{ src: 'transaction_id', dst: 'Transaction ID' }, { src: 'date', dst: 'Date' }, { src: 'customer_name', dst: 'Customer' }, { src: 'amount_usd', dst: 'Amount' }].map((c, i) => (
+              <div key={i} className="flex items-center gap-2 p-2.5 border border-[#E5E9E4] rounded-md mb-2">
+                <span className="font-mono text-[12px] text-[#737B75] bg-[#F0F2EF] px-1.5 py-0.5 rounded">{c.src}</span>
+                <ArrowRight size={14} className="text-[#A0A7A1]" />
+                <input defaultValue={c.dst} className="flex-1 h-8 px-2 text-[12.5px] border border-[#E5E9E4] rounded-md" />
+              </div>
+            ))}
+            <div className="flex justify-between mt-4"><Button variant="secondary" icon={ArrowLeft} onClick={() => setStep(2)}>Back</Button><Button onClick={() => setStep(4)}>Continue</Button></div>
           </div>
-          <div class="bg-white border border-[#E5E9E4] rounded-lg p-6 space-y-4">
-            ${state.importStep === 1 ? `
-              <div class="border-2 border-dashed border-[#E5E9E4] rounded-lg p-8 text-center bg-[#F7F8F6]">
-                <i data-lucide="upload" class="w-8 h-8 text-[#263D35] mx-auto mb-3"></i>
-                <div class="text-[14px] font-medium">Select a CSV, XLSX, or JSON file</div>
-                <div class="mt-4 flex justify-center gap-2">
-                  <button id="imp-load-sample" class="h-9 px-3.5 rounded-md bg-[#263D35] text-white text-[13px] font-medium">Load Sample CSV (1,420 rows)</button>
-                </div>
+        )}
+
+        {step === 4 && (
+          <div>
+            <h3 className="text-[14px] font-semibold text-[#202722] mb-3">Confirm import</h3>
+            {[{ l: 'File', v: 'monthly_sales_november.csv' }, { l: 'Records', v: '12,450' }, { l: 'Columns', v: '7 of 7' }].map(r => (
+              <div key={r.l} className="flex justify-between py-2 border-b border-[#F0F2EF]"><span className="text-[12.5px] text-[#737B75]">{r.l}</span><span className="text-[12.5px] font-medium">{r.v}</span></div>
+            ))}
+            <div className="flex justify-between mt-4"><Button variant="secondary" icon={ArrowLeft} onClick={() => setStep(3)}>Back</Button><Button icon={Check} onClick={() => { onToast('Dataset imported successfully'); onNavigate('datasets'); }}>Confirm import</Button></div>
+          </div>
+        )}
+      </Card>
+    </div>
+  );
+};
+
+// ── Reports ────────────────────────────────────────────────────────
+const Reports = ({ onToast }) => {
+  const [activeReport, setActiveReport] = useState(REPORTS[0]);
+  return (
+    <div className="p-5 lg:p-7 max-w-[1400px] mx-auto animate-[fadeIn_200ms_ease-out]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <div><h1 className="text-[24px] font-semibold text-[#202722]">Reports</h1><p className="text-[13px] text-[#737B75] mt-0.5">Generate, manage, and share analytical reports.</p></div>
+        <Button icon={Plus} onClick={() => onToast('New report created')}>New Report</Button>
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <Card padded={false}>
+          <div className="p-4 border-b border-[#E5E9E4]"><h2 className="text-[14px] font-semibold text-[#202722]">Saved Reports</h2></div>
+          {REPORTS.map(r => (
+            <button key={r.id} onClick={() => setActiveReport(r)} className={`w-full text-left p-3 border-b border-[#F0F2EF] ${activeReport?.id === r.id ? 'bg-[#E8EFEA]' : 'hover:bg-[#FAFBFA]'}`}>
+              <div className="flex items-start justify-between gap-2 mb-1"><div className="text-[13px] font-medium text-[#202722]">{r.name}</div><Badge>{r.category}</Badge></div>
+              <div className="text-[11.5px] text-[#A0A7A1]">{r.lastGenerated} · {r.owner}</div>
+            </button>
+          ))}
+        </Card>
+        <Card className="lg:col-span-2" padded={false}>
+          <div className="flex items-center justify-between p-4 border-b border-[#E5E9E4]">
+            <div><h2 className="text-[15px] font-semibold text-[#202722]">{activeReport?.name}</h2><p className="text-[11.5px] text-[#A0A7A1] mt-0.5">Generated {activeReport?.lastGenerated}</p></div>
+            <div className="flex gap-1.5"><Button variant="secondary" size="sm" icon={Download} onClick={() => onToast('Exported PDF')}>PDF</Button><Button variant="secondary" size="sm" icon={Download} onClick={() => onToast('Exported CSV')}>CSV</Button></div>
+          </div>
+          <div className="p-5 space-y-4">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              {[{ l: 'Revenue', v: '$287.4k' }, { l: 'Growth', v: '+35.4%', c: '#5B8A5B' }, { l: 'Transactions', v: '12,450' }, { l: 'Avg order', v: '$12.8k' }].map(s => (
+                <div key={s.l} className="p-3 bg-[#FAFBFA] rounded-md border border-[#F0F2EF]"><div className="text-[10.5px] text-[#A0A7A1] mb-1">{s.l}</div><div className="text-[14px] font-semibold tabular-nums" style={{ color: s.c || '#202722' }}>{s.v}</div></div>
+              ))}
+            </div>
+            <div style={{ height: 220 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={categoryBreakdown} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={70} innerRadius={45}>
+                    {categoryBreakdown.map((c, i) => <Cell key={i} fill={c.color} />)}
+                  </Pie>
+                  <Tooltip formatter={(v) => `$${v.toLocaleString()}`} />
+                  <Legend iconSize={8} wrapperStyle={{ fontSize: 11, color: '#737B75' }} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+};
+
+// ── Simple pages ───────────────────────────────────────────────────
+const ActivityLogs = () => (
+  <div className="p-5 lg:p-7 max-w-[1400px] mx-auto animate-[fadeIn_200ms_ease-out]">
+    <div className="mb-6"><h1 className="text-[24px] font-semibold text-[#202722]">Activity Logs</h1><p className="text-[13px] text-[#737B75] mt-0.5">Every action across your workspace.</p></div>
+    <Card padded={false}>
+      {[...ACTIVITIES, ...ACTIVITIES].map((a, i) => {
+        const Icon = a.icon;
+        return (
+          <div key={i} className="flex items-start gap-3 p-4 border-b border-[#F0F2EF] last:border-0 hover:bg-[#FAFBFA]">
+            <div className="w-8 h-8 rounded-md bg-[#F0F2EF] flex items-center justify-center"><Icon size={14} style={{ color: a.color }} /></div>
+            <div><div className="text-[13px] text-[#202722]">{a.text}</div><div className="text-[11.5px] text-[#A0A7A1] mt-0.5">{a.time}</div></div>
+          </div>
+        );
+      })}
+    </Card>
+  </div>
+);
+
+const CategoriesPage = () => (
+  <div className="p-5 lg:p-7 max-w-[1400px] mx-auto animate-[fadeIn_200ms_ease-out]">
+    <div className="mb-6"><h1 className="text-[24px] font-semibold text-[#202722]">Categories</h1><p className="text-[13px] text-[#737B75] mt-0.5">Organize datasets into logical groups.</p></div>
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      {['Sales', 'Marketing', 'Operations', 'Finance', 'HR', 'Product'].map((c, i) => (
+        <Card key={c}>
+          <div className="flex items-start justify-between mb-3"><div className="w-8 h-8 rounded-md bg-[#E8EFEA] flex items-center justify-center"><FolderTree size={15} className="text-[#263D35]" /></div><IconButton icon={MoreHorizontal} label="More" /></div>
+          <div className="text-[14px] font-semibold text-[#202722]">{c}</div>
+          <div className="text-[12px] text-[#A0A7A1]">{[3, 3, 2, 2, 1, 1][i]} datasets</div>
+        </Card>
+      ))}
+    </div>
+  </div>
+);
+
+const DataSourcesPage = () => (
+  <div className="p-5 lg:p-7 max-w-[1400px] mx-auto animate-[fadeIn_200ms_ease-out]">
+    <div className="mb-6"><h1 className="text-[24px] font-semibold text-[#202722]">Data Sources</h1><p className="text-[13px] text-[#737B75] mt-0.5">Manage connections to external systems.</p></div>
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      {[{ n: 'PostgreSQL — Prod', s: 'Connected', d: 'Main production database' }, { n: 'Google Sheets', s: 'Connected', d: 'Marketing spreadsheets' }, { n: 'S3 Bucket', s: 'Connected', d: 'Raw data lake' }, { n: 'Salesforce', s: 'Disconnected', d: 'CRM system' }].map(s => (
+        <Card key={s.n}>
+          <div className="flex items-start justify-between mb-2">
+            <div><div className="text-[13.5px] font-semibold text-[#202722]">{s.n}</div><div className="text-[11.5px] text-[#A0A7A1] mt-0.5">{s.d}</div></div>
+            <Badge variant={s.s === 'Connected' ? 'success' : 'neutral'}>{s.s}</Badge>
+          </div>
+        </Card>
+      ))}
+    </div>
+  </div>
+);
+
+const SettingsPage = () => (
+  <div className="p-5 lg:p-7 max-w-[900px] mx-auto animate-[fadeIn_200ms_ease-out]">
+    <div className="mb-6"><h1 className="text-[24px] font-semibold text-[#202722]">Settings</h1></div>
+    <Card className="mb-3">
+      <h2 className="text-[14px] font-semibold text-[#202722] mb-4">Profile</h2>
+      <div className="space-y-3">
+        <div><label className="block text-[12px] font-medium text-[#737B75] mb-1.5">Full name</label><Input defaultValue="Alex Morgan" /></div>
+        <div><label className="block text-[12px] font-medium text-[#737B75] mb-1.5">Email</label><Input defaultValue="alex@acme.co" /></div>
+      </div>
+    </Card>
+  </div>
+);
+
+const AssistantPage = () => (
+  <div className="p-5 lg:p-7 max-w-[900px] mx-auto h-[calc(100vh-56px)] flex flex-col animate-[fadeIn_200ms_ease-out]">
+    <div className="mb-5"><h1 className="text-[24px] font-semibold text-[#202722]">AI Assistant</h1><p className="text-[13px] text-[#737B75] mt-0.5">Ask anything about your data.</p></div>
+    <Card className="flex-1 flex flex-col" padded={false}>
+      <div className="flex-1 p-5 space-y-4">
+        <div className="flex gap-3">
+          <div className="w-7 h-7 rounded-full bg-[#263D35] text-white flex items-center justify-center text-[10.5px] font-semibold">AM</div>
+          <div className="bg-[#F7F8F6] rounded-lg px-3 py-2 text-[13px]">Show me the top 3 categories by revenue this month</div>
+        </div>
+        <div className="flex gap-3">
+          <div className="w-7 h-7 rounded-md bg-[#E8EFEA] flex items-center justify-center"><Sparkles size={13} className="text-[#263D35]" /></div>
+          <div className="bg-white border border-[#E5E9E4] rounded-lg p-3 text-[13px] text-[#3D4A42]">
+            Here are the top categories by revenue for November 2024:
+            {[{ n: 'Software', v: 14200, p: 42 }, { n: 'Consulting', v: 9800, p: 29 }, { n: 'Hardware', v: 6200, p: 18 }].map(r => (
+              <div key={r.n} className="flex items-center gap-2 mt-2">
+                <div className="w-24 text-[12px] text-[#737B75]">{r.n}</div>
+                <div className="flex-1 h-5 bg-[#F0F2EF] rounded overflow-hidden"><div className="h-full bg-[#263D35]" style={{ width: `${r.p}%` }} /></div>
+                <div className="text-[12px] tabular-nums w-16 text-right">${r.v.toLocaleString()}</div>
               </div>
-              ${state.importValidated ? `<div class="p-3 rounded bg-[#E8EFEA] text-[#1F513F] text-[13px] font-medium">Validated: ${state.importFileName} (${state.importSize})</div>` : ''}
-              <div class="flex justify-end"><button id="imp-next-1" ${!state.importValidated ? 'disabled' : ''} class="h-9 px-4 rounded-md bg-[#263D35] text-white text-[13px] font-medium disabled:opacity-50">Continue</button></div>
-            ` : state.importStep === 2 ? `
-              <h2 class="text-[16px] font-semibold">Data Preview — ${state.importFileName}</h2>
-              <div class="overflow-x-auto border border-[#E5E9E4] rounded">
-                <table class="w-full text-left text-[13px]"><thead><tr class="bg-[#F7F8F6] border-b border-[#E5E9E4] text-[12px] text-[#737B75]"><th class="p-2">transaction_id</th><th class="p-2">customer</th><th class="p-2">amount</th><th class="p-2">status</th></tr></thead>
-                <tbody class="divide-y divide-[#E5E9E4]"><tr><td class="p-2 font-mono">TXN-91001</td><td class="p-2">Lumina Cloud</td><td class="p-2">$32,000</td><td class="p-2">Completed</td></tr><tr><td class="p-2 font-mono">TXN-91002</td><td class="p-2">Helios Biotech</td><td class="p-2">$18,500</td><td class="p-2">Completed</td></tr></tbody></table>
-              </div>
-              <div class="flex justify-between"><button id="imp-back-2" class="h-9 px-3.5 rounded-md border border-[#E5E9E4]">Back</button><button id="imp-next-2" class="h-9 px-4 rounded-md bg-[#263D35] text-white text-[13px] font-medium">Configure Columns</button></div>
-            ` : state.importStep === 3 ? `
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div><label class="block text-[12px] text-[#737B75] mb-1">Dataset Name</label><input id="imp-name-in" type="text" value="${state.importTargetName}" class="w-full h-9 px-3 text-[13px] border border-[#E5E9E4] rounded-md" /></div>
-                <div><label class="block text-[12px] text-[#737B75] mb-1">Category</label><select id="imp-cat-in" class="w-full h-9 px-3 text-[13px] border border-[#E5E9E4] rounded-md bg-white"><option>Sales</option><option>Finance</option><option>Customers</option></select></div>
-              </div>
-              <div class="flex justify-between"><button id="imp-back-3" class="h-9 px-3.5 rounded-md border border-[#E5E9E4]">Back</button><button id="imp-next-3" class="h-9 px-4 rounded-md bg-[#263D35] text-white text-[13px] font-medium">Review & Confirm</button></div>
-            ` : `
-              <div class="text-[14px] font-medium">Ready to import <span class="text-[#263D35]">${state.importTargetName}</span> (1,420 validated rows) into ${state.importTargetCategory}.</div>
-              <div class="flex justify-between"><button id="imp-back-4" class="h-9 px-3.5 rounded-md border border-[#E5E9E4]">Back</button><button id="imp-confirm" class="h-9 px-4 rounded-md bg-[#263D35] text-white text-[13px] font-medium">Confirm Import</button></div>
-            `}
+            ))}
           </div>
         </div>
-      `;
-      const ls = document.getElementById('imp-load-sample'); if (ls) ls.onclick = () => { state.importFileName = 'Q4_Enterprise_Sales_2026.csv'; state.importSize = '3.4 MB'; state.importTargetName = 'Q4 Enterprise Sales 2026'; state.importValidated = true; renderImport(); };
-      const n1 = document.getElementById('imp-next-1'); if (n1) n1.onclick = () => { state.importStep = 2; renderImport(); };
-      const b2 = document.getElementById('imp-back-2'); if (b2) b2.onclick = () => { state.importStep = 1; renderImport(); };
-      const n2 = document.getElementById('imp-next-2'); if (n2) n2.onclick = () => { state.importStep = 3; renderImport(); };
-      const b3 = document.getElementById('imp-back-3'); if (b3) b3.onclick = () => { state.importStep = 2; renderImport(); };
-      const n3 = document.getElementById('imp-next-3'); if (n3) n3.onclick = () => { state.importTargetName = document.getElementById('imp-name-in').value; state.importTargetCategory = document.getElementById('imp-cat-in').value; state.importStep = 4; renderImport(); };
-      const b4 = document.getElementById('imp-back-4'); if (b4) b4.onclick = () => { state.importStep = 3; renderImport(); };
-      const cf = document.getElementById('imp-confirm'); if (cf) cf.onclick = () => {
-        const newDs = { id: 'ds-' + Date.now(), name: state.importTargetName || 'Imported Dataset', description: 'Imported CSV dataset with 6 validated columns.', category: state.importTargetCategory, records: 1420, columns: 6, format: 'CSV', lastUpdated: 'Just now', lastUpdatedDays: 0, storage: '3.4 MB', owner: 'Alex Morgan', status: 'Verified', missingValues: 0, duplicateRecords: 0, qualityScore: 99.5, pinned: false };
-        state.datasets.unshift(newDs);
-        state.selectedDatasetId = newDs.id;
-        state.importStep = 1; state.importValidated = false;
-        state.activePage = 'dataset-detail';
-        renderApp();
-        showToast('Import successful', `"${newDs.name}" added to workspace.`);
-      };
-      if (window.lucide) lucide.createIcons();
-    }
+      </div>
+      <div className="p-3 border-t border-[#E5E9E4]"><div className="flex gap-2"><Input placeholder="Ask the assistant…" className="flex-1" /><Button icon={ArrowRight}>Send</Button></div></div>
+    </Card>
+  </div>
+);
 
-    function renderReports() {
-      const rep = state.reports.find(r => r.id === state.selectedReportId) || state.reports[0];
-      document.getElementById('app-main').innerHTML = `
-        <div class="space-y-5">
-          <div><h1 class="text-[24px] font-semibold text-[#202722]">Reports</h1><p class="text-[13px] text-[#737B75] mt-1">Executive summaries, scheduled exports, and shareable analytical briefs.</p></div>
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            <div class="lg:col-span-4 space-y-2.5">
-              ${state.reports.map(r => `<div data-rep="${r.id}" class="p-4 rounded-lg border cursor-pointer bg-white ${r.id === rep.id ? 'border-[#263D35]' : 'border-[#E5E9E4]'}"><div class="text-[11px] font-medium text-[#263D35]">${r.category} · ${r.lastGenerated}</div><div class="text-[14px] font-semibold mt-0.5">${r.title}</div></div>`).join('')}
-            </div>
-            <div class="lg:col-span-8 bg-white border border-[#E5E9E4] rounded-lg p-6 space-y-4">
-              <div class="flex flex-wrap justify-between gap-2 pb-4 border-b border-[#E5E9E4]">
-                <div><h2 class="text-[18px] font-semibold">${rep.title}</h2><p class="text-[12px] text-[#737B75]">Source: ${rep.datasetName} · ${rep.lastGenerated}</p></div>
-                <div class="flex gap-2">
-                  <button id="rep-csv" class="h-8 px-3 rounded-md border border-[#E5E9E4] text-[12px] font-medium">Export CSV</button>
-                  <button id="rep-pdf" class="h-8 px-3 rounded-md bg-[#263D35] text-white text-[12px] font-medium">Export PDF</button>
-                </div>
-              </div>
-              <p class="text-[13px] text-[#202722]">${rep.summary}</p>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">${rep.metrics.map(m => `<div class="p-3 rounded bg-[#F7F8F6] border border-[#E5E9E4]"><div class="text-[11px] text-[#737B75]">${m.label}</div><div class="text-[18px] font-semibold tabular-nums">${m.value}</div></div>`).join('')}</div>
-              <div class="relative h-52"><canvas id="rep-chart"></canvas></div>
-            </div>
-          </div>
+const Placeholder = ({ title, subtitle, icon: Icon }) => (
+  <div className="p-5 lg:p-7 max-w-[1400px] mx-auto animate-[fadeIn_200ms_ease-out]">
+    <div className="mb-6"><h1 className="text-[24px] font-semibold text-[#202722]">{title}</h1><p className="text-[13px] text-[#737B75] mt-0.5">{subtitle}</p></div>
+    <Card>
+      <div className="flex flex-col items-center justify-center py-16 text-center">
+        <div className="w-12 h-12 rounded-full bg-[#F0F2EF] flex items-center justify-center mb-4"><Icon size={22} className="text-[#A0A7A1]" /></div>
+        <div className="text-[14px] font-medium text-[#202722] mb-1">{title} workspace</div>
+        <div className="text-[12.5px] text-[#737B75] max-w-sm">Content will appear here.</div>
+      </div>
+    </Card>
+  </div>
+);
+
+// ── Command palette ────────────────────────────────────────────────
+const CommandPalette = ({ open, onClose, onNavigate }) => {
+  const [q, setQ] = useState('');
+  const inputRef = useRef(null);
+  useEffect(() => { if (open) setTimeout(() => inputRef.current?.focus(), 30); else setQ(''); }, [open]);
+  if (!open) return null;
+
+  const items = [
+    { label: 'Dashboard', page: 'dashboard', icon: LayoutDashboard },
+    { label: 'All Datasets', page: 'datasets', icon: Database },
+    { label: 'Import Data', page: 'import', icon: Upload },
+    { label: 'AI Analysis', page: 'analysis', icon: Sparkles },
+    { label: 'Reports', page: 'reports', icon: FileBarChart },
+    { label: 'Settings', page: 'settings', icon: SettingsIcon },
+  ].filter(i => i.label.toLowerCase().includes(q.toLowerCase()));
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-24 bg-black/20 animate-[fadeIn_120ms_ease-out]" onClick={onClose}>
+      <div className="w-full max-w-[560px] bg-white rounded-lg border border-[#E5E9E4] shadow-2xl overflow-hidden animate-[slideDown_160ms_ease-out]" onClick={e => e.stopPropagation()}>
+        <div className="flex items-center gap-2 px-4 py-3 border-b border-[#E5E9E4]">
+          <Search size={16} className="text-[#A0A7A1]" />
+          <input ref={inputRef} value={q} onChange={e => setQ(e.target.value)} placeholder="Search pages…" className="flex-1 bg-transparent text-[13.5px] focus:outline-none" />
+          <kbd className="text-[10.5px] text-[#A0A7A1] px-1.5 py-0.5 border border-[#E5E9E4] rounded">ESC</kbd>
         </div>
-      `;
-      document.querySelectorAll('[data-rep]').forEach(el => el.onclick = () => { state.selectedReportId = el.getAttribute('data-rep'); renderReports(); });
-      document.getElementById('rep-csv').onclick = () => { downloadCsv('report.csv', ['Metric', 'Value'], rep.metrics.map(m => [m.label, m.value])); showToast('CSV exported'); };
-      document.getElementById('rep-pdf').onclick = () => showToast('PDF prepared', `Ready to print/save "${rep.title}".`);
-      const ctx = document.getElementById('rep-chart');
-      if (activeChartInstance) activeChartInstance.destroy();
-      if (ctx && window.Chart) {
-        activeChartInstance = new Chart(ctx, { type: 'bar', data: { labels: rep.labels, datasets: [{ data: rep.chart, backgroundColor: '#263D35', borderRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } } });
-      }
-      if (window.lucide) lucide.createIcons();
-    }
+        <div className="max-h-[340px] overflow-y-auto py-1">
+          {items.map(i => (
+            <button key={i.page} onClick={() => { onNavigate(i.page); onClose(); }} className="w-full flex items-center gap-2.5 px-4 py-2 text-[13px] text-[#202722] hover:bg-[#F7F8F6]">
+              <i.icon size={14} className="text-[#737B75]" />{i.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
 
-    function renderSimplePage(title, subtitle, bodyHtml) {
-      document.getElementById('app-main').innerHTML = `<div class="space-y-5"><div><h1 class="text-[24px] font-semibold text-[#202722]">${title}</h1><p class="text-[13px] text-[#737B75] mt-1">${subtitle}</p></div>${bodyHtml}</div>`;
-      if (window.lucide) lucide.createIcons();
-    }
+// ── App ────────────────────────────────────────────────────────────
+function App() {
+  const [page, setPage] = useState('dashboard');
+  const [currentDataset, setCurrentDataset] = useState(null);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileSidebar, setMobileSidebar] = useState(false);
+  const [toast, setToast] = useState(null);
+  const [cmdk, setCmdk] = useState(false);
 
-    function renderApp() {
-      renderSidebars();
-      const p = state.activePage;
-      if (p === 'dashboard') renderDashboard();
-      else if (p === 'datasets') renderDatasets();
-      else if (p === 'dataset-detail') renderDatasetDetail();
-      else if (p === 'ai-analysis') renderAIAnalysis();
-      else if (p === 'import') renderImport();
-      else if (p === 'reports') renderReports();
-      else if (p === 'workspace') {
-        const pinned = state.datasets.filter(d => d.pinned);
-        renderSimplePage('My Workspace', `Pinned datasets for ${state.currentWorkspace.name}`, `<div class="grid grid-cols-1 md:grid-cols-3 gap-4">${pinned.map(d => `<div class="bg-white border border-[#E5E9E4] rounded-lg p-4"><div class="font-semibold">${d.name}</div><div class="text-[12px] text-[#737B75] mt-1">${fmtNum(d.records)} records · ${d.qualityScore}% quality</div></div>`).join('')}</div>`);
-      } else if (p === 'categories') {
-        renderSimplePage('Categories', 'Organize datasets by business domain.', `<div class="grid grid-cols-1 md:grid-cols-3 gap-4">${['Sales', 'Customers', 'Finance', 'Operations', 'HR', 'Marketing'].map(c => `<div class="bg-white border border-[#E5E9E4] rounded-lg p-4 font-semibold">${c}</div>`).join('')}</div>`);
-      } else if (p === 'sources') {
-        renderSimplePage('Data Sources', 'Live warehouse connectors and automated pipelines.', `<div class="bg-white border border-[#E5E9E4] rounded-lg divide-y divide-[#E5E9E4]">${state.sources.map(s => `<div class="p-4 flex items-center justify-between"><div><div class="font-semibold text-[14px]">${s.name}</div><div class="text-[12px] text-[#737B75]">${s.type} · ${s.tables} tables · Last synced ${s.lastSync}</div></div>${statusBadge(s.status)}</div>`).join('')}</div>`);
-      } else if (p === 'assistant') {
-        renderSimplePage('AI Assistant', 'Cross-dataset natural language lookup.', `<div class="bg-white border border-[#E5E9E4] rounded-lg p-5 space-y-3 max-w-3xl">${state.assistantMessages.map(m => `<div class="p-3 rounded-md text-[13px] ${m.role === 'user' ? 'bg-[#263D35] text-white ml-12' : 'bg-[#F7F8F6] border border-[#E5E9E4] mr-12'}">${m.text}</div>`).join('')}<form id="asst-form" class="flex gap-2 pt-2"><input id="asst-in" placeholder="Ask across datasets..." class="flex-1 h-9 px-3 text-[13px] border border-[#E5E9E4] rounded-md" /><button class="h-9 px-4 rounded-md bg-[#263D35] text-white text-[13px] font-medium">Send</button></form></div>`);
-        document.getElementById('asst-form').onsubmit = e => {
-          e.preventDefault();
-          const v = document.getElementById('asst-in').value.trim();
-          if (!v) return;
-          state.assistantMessages.push({ role: 'user', text: v }, { role: 'assistant', text: `Evaluated ${state.datasets.length} datasets (${fmtNum(state.datasets.reduce((a,b)=>a+b.records,0))} records). Primary match: Monthly Sales Report (99.2% quality).` });
-          renderApp();
-        };
-      } else if (p === 'logs') {
-        renderSimplePage('Activity Logs', 'Chronological audit trail of workspace actions.', `<div class="bg-white border border-[#E5E9E4] rounded-lg divide-y divide-[#E5E9E4]">${state.activities.map(a => `<div class="p-4 flex justify-between text-[13px]"><div><strong>${a.action}</strong> — ${a.target} <span class="text-[#737B75]">(${a.actor})</span></div><span class="text-[12px] text-[#737B75]">${a.timestamp}</span></div>`).join('')}</div>`);
-      } else if (p === 'settings') {
-        renderSimplePage('Settings', 'Workspace preferences and accessibility.', `<div class="bg-white border border-[#E5E9E4] rounded-lg p-5 max-w-xl space-y-4"><div class="flex items-center justify-between"><div><div class="text-[13px] font-medium">Reduced motion</div><div class="text-[12px] text-[#737B75]">Minimize UI transitions</div></div><input id="rm-toggle" type="checkbox" ${state.reducedMotion ? 'checked' : ''} class="w-4 h-4 accent-[#263D35]" /></div></div>`);
-        document.getElementById('rm-toggle').onchange = e => { state.reducedMotion = e.target.checked; document.body.classList.toggle('motion-reduce', state.reducedMotion); };
-      }
-    }
+  useEffect(() => {
+    const h = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); setCmdk(true); }
+      if (e.key === 'Escape') setCmdk(false);
+    };
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, []);
 
-    // =========================================================================
-    // GLOBAL LISTENERS
-    // =========================================================================
-    function setupGlobalUI() {
-      document.getElementById('mobile-menu-btn').onclick = () => document.getElementById('mobile-drawer').classList.remove('hidden');
-      document.getElementById('mobile-drawer-backdrop').onclick = () => document.getElementById('mobile-drawer').classList.add('hidden');
+  const navigate = (p, dataset) => {
+    setPage(p);
+    if (dataset) setCurrentDataset(dataset);
+    else if (p === 'detail' && !currentDataset) setCurrentDataset(RECENT_DATASETS[0]);
+  };
+  const showToast = (message, type = 'success') => setToast({ message, type, id: Date.now() });
 
-      const toggleMenu = (btnId, menuId) => {
-        document.getElementById(btnId).onclick = (e) => {
-          e.stopPropagation();
-          ['notif-menu', 'help-menu', 'profile-menu'].forEach(id => { if (id !== menuId) document.getElementById(id).classList.add('hidden'); });
-          document.getElementById(menuId).classList.toggle('hidden');
-        };
-      };
-      toggleMenu('notif-btn', 'notif-menu');
-      toggleMenu('help-btn', 'help-menu');
-      toggleMenu('profile-btn', 'profile-menu');
+  return (
+    <div className="flex h-screen bg-[#F7F8F6] text-[#202722] overflow-hidden">
+      <Sidebar page={page} onNavigate={navigate} collapsed={sidebarCollapsed} onToggle={() => setSidebarCollapsed(c => !c)} mobileOpen={mobileSidebar} onMobileClose={() => setMobileSidebar(false)} />
+      <div className="flex-1 flex flex-col min-w-0">
+        <TopBar page={page} onOpenMobile={() => setMobileSidebar(true)} onSearch={() => setCmdk(true)} />
+        <main className="flex-1 overflow-y-auto">
+          {page === 'dashboard' && <Dashboard onNavigate={navigate} onToast={showToast} />}
+          {page === 'datasets' && <AllDatasets onNavigate={navigate} onToast={showToast} />}
+          {page === 'detail' && <DatasetDetail dataset={currentDataset} onBack={() => navigate('datasets')} onToast={showToast} />}
+          {page === 'analysis' && <AIAnalysis onToast={showToast} />}
+          {page === 'import' && <ImportData onToast={showToast} onNavigate={navigate} />}
+          {page === 'reports' && <Reports onToast={showToast} />}
+          {page === 'activity' && <ActivityLogs />}
+          {page === 'categories' && <CategoriesPage />}
+          {page === 'sources' && <DataSourcesPage />}
+          {page === 'settings' && <SettingsPage />}
+          {page === 'assistant' && <AssistantPage />}
+          {page === 'workspace' && <Placeholder title="My Workspace" subtitle="Personal dashboard." icon={Briefcase} />}
+        </main>
+      </div>
+      <CommandPalette open={cmdk} onClose={() => setCmdk(false)} onNavigate={navigate} />
+      <Toast toast={toast} onClose={() => setToast(null)} />
+    </div>
+  );
+}
 
-      document.getElementById('notif-menu').innerHTML = `
-        <div class="px-3 py-2 border-b border-[#E5E9E4] flex justify-between"><span class="font-semibold">Notifications</span><button id="mark-read-btn" class="text-[#263D35] hover:underline">Mark read</button></div>
-        ${state.activities.slice(0, 3).map(a => `<div class="px-3 py-2 border-b border-[#E5E9E4] last:border-b-0"><div class="font-medium">${a.action}</div><div class="text-[#737B75]">${a.target}</div></div>`).join('')}
-      `;
-      document.getElementById('mark-read-btn').onclick = () => { document.getElementById('notif-dot').classList.add('hidden'); document.getElementById('notif-menu').classList.add('hidden'); };
-
-      document.addEventListener('click', (e) => {
-        ['notif', 'help', 'profile'].forEach(k => {
-          const wrap = document.getElementById(k + '-wrap');
-          if (wrap && !wrap.contains(e.target)) document.getElementById(k + '-menu').classList.add('hidden');
-        });
-      });
-
-      const openCmd = () => {
-        document.getElementById('command-modal').classList.remove('hidden');
-        const inp = document.getElementById('command-input');
-        inp.value = '';
-        renderCmdResults('');
-        inp.focus();
-      };
-      const renderCmdResults = (q) => {
-        const matches = state.datasets.filter(d => d.name.toLowerCase().includes(q.toLowerCase()));
-        document.getElementById('command-results').innerHTML = matches.map(d => `<button data-cmd-ds="${d.id}" class="w-full px-2.5 py-2 rounded hover:bg-[#F0F2EF] flex justify-between text-left"><span class="font-medium">${d.name}</span><span class="text-[11px] text-[#737B75]">${d.category}</span></button>`).join('');
-        document.querySelectorAll('[data-cmd-ds]').forEach(b => b.onclick = () => {
-          document.getElementById('command-modal').classList.add('hidden');
-          state.selectedDatasetId = b.getAttribute('data-cmd-ds');
-          state.activePage = 'dataset-detail';
-          renderApp();
-        });
-      };
-      document.getElementById('global-search-btn').onclick = openCmd;
-      document.getElementById('command-close').onclick = () => document.getElementById('command-modal').classList.add('hidden');
-      document.getElementById('command-input').oninput = e => renderCmdResults(e.target.value);
-      document.addEventListener('keydown', e => {
-        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmd(); }
-        if (e.key === 'Escape') document.getElementById('command-modal').classList.add('hidden');
-      });
-
-      document.getElementById('close-create-ds').onclick = () => document.getElementById('create-dataset-modal').classList.add('hidden');
-      document.getElementById('cancel-create-ds').onclick = () => document.getElementById('create-dataset-modal').classList.add('hidden');
-      document.getElementById('create-dataset-form').onsubmit = e => {
-        e.preventDefault();
-        const name = document.getElementById('new-ds-name').value.trim();
-        if (!name) return;
-        state.datasets.unshift({ id: 'ds-' + Date.now(), name, description: document.getElementById('new-ds-desc').value || 'Structured dataset.', category: document.getElementById('new-ds-cat').value, records: 0, columns: 7, format: document.getElementById('new-ds-fmt').value, lastUpdated: 'Just now', lastUpdatedDays: 0, storage: '12 KB', owner: 'Alex Morgan', status: 'Verified', missingValues: 0, duplicateRecords: 0, qualityScore: 100, pinned: false });
-        document.getElementById('create-dataset-modal').classList.add('hidden');
-        document.getElementById('new-ds-name').value = '';
-        renderApp();
-        showToast('Dataset created', `"${name}" is ready.`);
-      };
-
-      document.querySelectorAll('[data-action="open-cmd"]').forEach(b => b.onclick = openCmd);
-      document.querySelectorAll('[data-action="toast-docs"]').forEach(b => b.onclick = () => showToast('Documentation', 'Data quality standards guide opened.'));
-      document.querySelectorAll('[data-action="toast-signout"]').forEach(b => b.onclick = () => showToast('Session active', 'Signed in as Alex Morgan (Demo).'));
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      setupGlobalUI();
-      renderApp();
-    });
-  </script>
+createRoot(document.getElementById('root')).render(<App />);
+</script>
 </body>
-</html>
-```
+  </html>
