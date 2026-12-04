@@ -1,0 +1,1244 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DataCore — Enterprise AI Data Intelligence Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            forest: { DEFAULT: '#263D35', hover: '#1D302A' },
+            sage: '#E8EFEA',
+            canvas: '#F7F8F6',
+            surface: '#FFFFFF',
+            secondary: '#F0F2EF',
+            ink: { DEFAULT: '#202722', secondary: '#737B75', muted: '#A0A7A1' },
+            line: '#E5E9E4',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F7F8F6;
+      color: #202722;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.001ms !important; animation-duration: 0.001ms !important; }
+    }
+    .motion-reduce *, .motion-reduce *::before, .motion-reduce *::after {
+      transition-duration: 0.001ms !important; animation-duration: 0.001ms !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex bg-[#F7F8F6] text-[#202722]">
+
+  <!-- Mobile Drawer Overlay -->
+  <div id="mobile-drawer" class="fixed inset-0 z-50 hidden md:hidden">
+    <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-[#202722]/30 backdrop-blur-[2px]"></div>
+    <aside id="mobile-sidebar-slot" class="relative w-[260px] max-w-[82vw] h-full bg-white border-r border-[#E5E9E4] z-10 flex flex-col"></aside>
+  </div>
+
+  <!-- Desktop Sidebar -->
+  <aside id="desktop-sidebar" class="hidden md:flex flex-col w-[250px] shrink-0 border-r border-[#E5E9E4] bg-white sticky top-0 h-screen transition-all duration-200"></aside>
+
+  <!-- Main Column -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Header -->
+    <header class="h-14 bg-white border-b border-[#E5E9E4] px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="mobile-menu-btn" aria-label="Open navigation menu" class="md:hidden p-1.5 rounded-md text-[#737B75] hover:text-[#202722] hover:bg-[#F0F2EF]">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <nav id="breadcrumbs" aria-label="Breadcrumb" class="flex items-center gap-1.5 text-[13px] truncate"></nav>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="global-search-btn" class="h-8 px-2.5 sm:w-56 flex items-center justify-between gap-2 bg-[#F7F8F6] hover:bg-[#F0F2EF] border border-[#E5E9E4] rounded-md text-[12px] text-[#737B75] transition-colors">
+          <span class="flex items-center gap-2 truncate">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-[#A0A7A1]"></i>
+            <span class="hidden sm:inline">Search datasets, reports...</span>
+          </span>
+          <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono bg-white border border-[#E5E9E4] rounded text-[#737B75]">⌘K</kbd>
+        </button>
+
+        <!-- Notifications -->
+        <div class="relative" id="notif-wrap">
+          <button id="notif-btn" aria-label="Notifications" class="relative p-2 rounded-md text-[#737B75] hover:text-[#202722] hover:bg-[#F0F2EF]">
+            <i data-lucide="bell" class="w-4 h-4"></i>
+            <span id="notif-dot" class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#263D35]"></span>
+          </button>
+          <div id="notif-menu" class="hidden absolute right-0 mt-1.5 w-72 bg-white border border-[#E5E9E4] rounded-md shadow-sm py-1 z-40 text-[12px]"></div>
+        </div>
+
+        <!-- Help -->
+        <div class="relative" id="help-wrap">
+          <button id="help-btn" aria-label="Help" class="p-2 rounded-md text-[#737B75] hover:text-[#202722] hover:bg-[#F0F2EF]">
+            <i data-lucide="help-circle" class="w-4 h-4"></i>
+          </button>
+          <div id="help-menu" class="hidden absolute right-0 mt-1.5 w-52 bg-white border border-[#E5E9E4] rounded-md shadow-sm py-1 z-40 text-[13px]">
+            <button data-action="open-cmd" class="w-full px-3 py-1.5 text-left hover:bg-[#F0F2EF] flex items-center justify-between">
+              <span>Command Palette</span><span class="text-[11px] font-mono text-[#A0A7A1]">⌘K</span>
+            </button>
+            <button data-nav="import" class="w-full px-3 py-1.5 text-left hover:bg-[#F0F2EF]">Import Format Guide</button>
+            <button data-action="toast-docs" class="w-full px-3 py-1.5 text-left hover:bg-[#F0F2EF]">Data Quality Standards</button>
+          </div>
+        </div>
+
+        <!-- Profile -->
+        <div class="relative" id="profile-wrap">
+          <button id="profile-btn" class="flex items-center gap-2 pl-1.5 pr-2 py-1 rounded-md hover:bg-[#F0F2EF]">
+            <div class="w-7 h-7 rounded-full bg-[#263D35] text-white text-[11px] font-medium flex items-center justify-center">AM</div>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-[#737B75] hidden sm:block"></i>
+          </button>
+          <div id="profile-menu" class="hidden absolute right-0 mt-1.5 w-52 bg-white border border-[#E5E9E4] rounded-md shadow-sm py-1 z-40 text-[13px]">
+            <div class="px-3 py-2 border-b border-[#E5E9E4]">
+              <div class="font-medium text-[#202722]">Alex Morgan</div>
+              <div class="text-[11px] text-[#737B75]">Head of Data Analytics</div>
+            </div>
+            <button data-nav="workspace" class="w-full px-3 py-1.5 text-left hover:bg-[#F0F2EF]">My Workspace</button>
+            <button data-nav="settings" class="w-full px-3 py-1.5 text-left hover:bg-[#F0F2EF]">Settings</button>
+            <div class="my-1 border-t border-[#E5E9E4]"></div>
+            <button data-action="toast-signout" class="w-full px-3 py-1.5 text-left hover:bg-[#F0F2EF] text-[#737B75]">Sign out</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main View -->
+    <main id="app-main" class="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto"></main>
+  </div>
+
+  <!-- Command Palette Modal -->
+  <div id="command-modal" class="fixed inset-0 z-50 hidden bg-[#202722]/30 backdrop-blur-[2px] flex items-start justify-center pt-20 px-4">
+    <div class="w-full max-w-lg bg-white border border-[#E5E9E4] rounded-lg shadow-lg overflow-hidden">
+      <div class="flex items-center px-3.5 border-b border-[#E5E9E4]">
+        <i data-lucide="search" class="w-4 h-4 text-[#A0A7A1]"></i>
+        <input id="command-input" type="text" placeholder="Jump to dataset, report, or page..." class="w-full h-11 px-3 text-[13px] focus:outline-none" />
+        <button id="command-close" class="text-[11px] text-[#A0A7A1] hover:text-[#202722]">ESC</button>
+      </div>
+      <div id="command-results" class="max-h-72 overflow-y-auto p-2 space-y-1 text-[13px]"></div>
+    </div>
+  </div>
+
+  <!-- Create Dataset Modal -->
+  <div id="create-dataset-modal" class="fixed inset-0 z-50 hidden bg-[#202722]/30 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white border border-[#E5E9E4] rounded-lg p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-[16px] font-semibold text-[#202722]">Create New Dataset</h3>
+        <button id="close-create-ds" class="text-[#737B75] hover:text-[#202722]"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="create-dataset-form" class="space-y-3">
+        <div>
+          <label class="block text-[12px] font-medium text-[#737B75] mb-1">Dataset Name</label>
+          <input id="new-ds-name" required type="text" placeholder="e.g., Q4 Regional Renewals" class="w-full h-9 px-3 text-[13px] border border-[#E5E9E4] rounded-md focus:outline-none focus:border-[#263D35]" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[12px] font-medium text-[#737B75] mb-1">Category</label>
+            <select id="new-ds-cat" class="w-full h-9 px-2.5 text-[13px] border border-[#E5E9E4] rounded-md bg-white">
+              <option>Sales</option><option>Customers</option><option>Finance</option><option>Operations</option><option>HR</option><option>Marketing</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[12px] font-medium text-[#737B75] mb-1">Format</label>
+            <select id="new-ds-fmt" class="w-full h-9 px-2.5 text-[13px] border border-[#E5E9E4] rounded-md bg-white">
+              <option>CSV</option><option>XLSX</option><option>JSON</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[12px] font-medium text-[#737B75] mb-1">Description</label>
+          <textarea id="new-ds-desc" rows="2" placeholder="Brief summary of schema and contents..." class="w-full p-2.5 text-[13px] border border-[#E5E9E4] rounded-md focus:outline-none focus:border-[#263D35]"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancel-create-ds" class="h-9 px-3.5 text-[13px] font-medium rounded-md bg-white border border-[#E5E9E4] hover:bg-[#F0F2EF]">Cancel</button>
+          <button type="submit" class="h-9 px-3.5 text-[13px] font-medium rounded-md bg-[#263D35] text-white hover:bg-[#1D302A]">Create Dataset</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-stack" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // STATE & MOCK DATA
+    // =========================================================================
+    const WORKSPACES = [
+      { id: 'ws-1', name: 'Acme Enterprise', plan: 'Enterprise', members: 18 },
+      { id: 'ws-2', name: 'Finance Operations', plan: 'Department', members: 7 },
+      { id: 'ws-3', name: 'Product Telemetry', plan: 'Sandbox', members: 12 }
+    ];
+
+    const state = {
+      activePage: 'dashboard',
+      selectedDatasetId: 'ds-1',
+      sidebarCollapsed: false,
+      currentWorkspace: WORKSPACES[0],
+      unreadNotifications: 3,
+      chartRange: '30D',
+      dashSearch: '',
+      dashCategory: 'All',
+      dashSortKey: 'lastUpdatedDays',
+      dashSortAsc: true,
+      dashSelectedIds: [],
+      dashPage: 1,
+      dsSearch: '',
+      dsCategory: 'All',
+      dsViewMode: 'table',
+      dsPage: 1,
+      detailTab: 'preview',
+      detailSearch: '',
+      detailDept: 'All',
+      detailStatus: 'All',
+      detailPage: 1,
+      aiDatasetId: 'ds-1',
+      aiPrompt: 'Analyze monthly revenue trends',
+      importStep: 1,
+      importFileName: '',
+      importFormat: 'CSV',
+      importSize: '',
+      importProgress: 0,
+      importValidated: false,
+      importTargetName: '',
+      importTargetCategory: 'Sales',
+      reportCategory: 'All',
+      selectedReportId: 'rep-1',
+      reducedMotion: false,
+      datasets: [
+        { id: 'ds-1', name: 'Monthly Sales Report', description: 'Consolidated regional revenue, order volume, and net margin transactions across enterprise accounts.', category: 'Sales', records: 42850, columns: 7, format: 'CSV', lastUpdated: '2 hours ago', lastUpdatedDays: 0, storage: '1.2 GB', owner: 'Alex Morgan', status: 'Verified', missingValues: 12, duplicateRecords: 3, qualityScore: 99.2, pinned: true },
+        { id: 'ds-2', name: 'Customer Database', description: 'Master CRM directory with account tier, lifecycle stage, billing contact, and renewal dates.', category: 'Customers', records: 28410, columns: 7, format: 'XLSX', lastUpdated: '5 hours ago', lastUpdatedDays: 0, storage: '890 MB', owner: 'Sarah Chen', status: 'Verified', missingValues: 48, duplicateRecords: 19, qualityScore: 96.8, pinned: true },
+        { id: 'ds-3', name: 'Inventory Management', description: 'Warehouse SKU stock levels, reorder thresholds, supplier lead times, and unit valuation.', category: 'Operations', records: 19320, columns: 7, format: 'JSON', lastUpdated: 'Yesterday', lastUpdatedDays: 1, storage: '640 MB', owner: 'Marcus Vance', status: 'Needs Review', missingValues: 134, duplicateRecords: 27, qualityScore: 91.4, pinned: false },
+        { id: 'ds-4', name: 'Financial Transactions', description: 'General ledger journal entries, vendor disbursements, tax withholdings, and audit tags.', category: 'Finance', records: 21680, columns: 7, format: 'CSV', lastUpdated: '2 days ago', lastUpdatedDays: 2, storage: '1.1 GB', owner: 'Elena Rostova', status: 'Verified', missingValues: 0, duplicateRecords: 0, qualityScore: 99.9, pinned: true },
+        { id: 'ds-5', name: 'Employee Records', description: 'Department headcount, cost centers, role grades, tenure metrics, and regional office assignments.', category: 'HR', records: 4190, columns: 7, format: 'XLSX', lastUpdated: '4 days ago', lastUpdatedDays: 4, storage: '310 MB', owner: 'David Kim', status: 'Verified', missingValues: 4, duplicateRecords: 0, qualityScore: 99.6, pinned: false },
+        { id: 'ds-6', name: 'Marketing Performance', description: 'Multi-channel attribution spend, qualified pipeline generated, CAC, and conversion cohorts.', category: 'Marketing', records: 12000, columns: 7, format: 'JSON', lastUpdated: '6 days ago', lastUpdatedDays: 6, storage: '640 MB', owner: 'Alex Morgan', status: 'Processing', missingValues: 29, duplicateRecords: 8, qualityScore: 94.5, pinned: false }
+      ],
+      activities: [
+        { id: 'act-1', action: 'Dataset uploaded', target: 'Monthly Sales Report', actor: 'Alex Morgan', timestamp: '2 hours ago', icon: 'upload' },
+        { id: 'act-2', action: 'Data analysis completed', target: 'Financial Transactions', actor: 'AI Engine', timestamp: '3 hours ago', icon: 'sparkles' },
+        { id: 'act-3', action: 'Dataset updated', target: 'Customer Database (142 rows)', actor: 'Sarah Chen', timestamp: '5 hours ago', icon: 'refresh-cw' },
+        { id: 'act-4', action: 'New category created', target: 'Procurement & Vendors', actor: 'Elena Rostova', timestamp: 'Yesterday', icon: 'folder-kanban' },
+        { id: 'act-5', action: 'Report exported', target: 'Q4 Executive Revenue Brief', actor: 'Alex Morgan', timestamp: '2 days ago', icon: 'download' }
+      ],
+      transactions: [
+        { id: 'TXN-90412', date: '2026-12-04', customer: 'Northstar Logistics', category: 'Enterprise License', amount: 24500, department: 'Sales', status: 'Completed' },
+        { id: 'TXN-90413', date: '2026-12-04', customer: 'Vanguard Health', category: 'Data Add-on', amount: 8400, department: 'Customer Success', status: 'Completed' },
+        { id: 'TXN-90414', date: '2026-12-03', customer: 'Meridian Retail', category: 'Annual Renewal', amount: 42000, department: 'Sales', status: 'Completed' },
+        { id: 'TXN-90415', date: '2026-12-03', customer: 'Apex Manufacturing', category: 'Consulting', amount: 15800, department: 'Operations', status: 'Pending' },
+        { id: 'TXN-90416', date: '2026-12-02', customer: 'Cobalt Financial', category: 'Enterprise License', amount: 68500, department: 'Finance', status: 'Flagged' },
+        { id: 'TXN-90417', date: '2026-12-02', customer: 'Harbor BioLabs', category: 'API Usage', amount: 3920, department: 'Engineering', status: 'Completed' },
+        { id: 'TXN-90418', date: '2026-12-01', customer: 'Stratos Energy', category: 'Annual Renewal', amount: 31200, department: 'Sales', status: 'Completed' },
+        { id: 'TXN-90419', date: '2026-12-01', customer: 'Summit Media', category: 'Data Add-on', amount: 4150, department: 'Marketing', status: 'Refunded' },
+        { id: 'TXN-90420', date: '2026-11-30', customer: 'Kestrel Freight', category: 'Enterprise License', amount: 27900, department: 'Operations', status: 'Completed' },
+        { id: 'TXN-90421', date: '2026-11-29', customer: 'Boreal Capital', category: 'Consulting', amount: 19400, department: 'Finance', status: 'Completed' }
+      ],
+      reports: [
+        { id: 'rep-1', title: 'Q4 Executive Revenue & Growth Brief', category: 'Financial', datasetName: 'Monthly Sales Report', lastGenerated: 'Dec 04, 2026', author: 'Alex Morgan', summary: 'Comprehensive breakdown of Q4 revenue velocity, enterprise contract renewals, and departmental margin contribution across 42,850 verified records.', metrics: [{ label: 'Gross Revenue', value: '$2,184,300' }, { label: 'Net Retention', value: '114.2%' }, { label: 'Avg Deal Value', value: '$24,500' }], chart: [312, 335, 351, 389, 429], labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov'] },
+        { id: 'rep-2', title: 'Customer Data Quality & Deduplication Audit', category: 'Customer', datasetName: 'Customer Database', lastGenerated: 'Dec 02, 2026', author: 'Sarah Chen', summary: 'Schema completeness audit covering 28,410 CRM accounts, highlighting 19 duplicate clusters and 48 missing billing contact fields.', metrics: [{ label: 'Quality Score', value: '96.8%' }, { label: 'Total Accounts', value: '28,410' }, { label: 'Duplicate Clusters', value: '19' }], chart: [27490, 480, 380, 60], labels: ['Valid', 'Missing', 'Dupes', 'Pending'] },
+        { id: 'rep-3', title: 'Warehouse Inventory & Reorder Risk Summary', category: 'Operations', datasetName: 'Inventory Management', lastGenerated: 'Nov 30, 2026', author: 'Marcus Vance', summary: 'Operational stock coverage report across 19,320 SKUs, identifying 134 records missing supplier lead times and 27 duplicate SKU entries.', metrics: [{ label: 'Active SKUs', value: '19,320' }, { label: 'Below Threshold', value: '312' }, { label: 'Fill Rate', value: '97.4%' }], chart: [6400, 5200, 4820, 2900], labels: ['North', 'West', 'Central', 'East'] }
+      ],
+      assistantMessages: [
+        { role: 'assistant', text: 'Ready to query across your structured datasets (128,450 total records). Ask for aggregations, anomaly checks, or schema comparisons.' }
+      ],
+      sources: [
+        { id: 'src-1', name: 'Snowflake Production DW', type: 'Data Warehouse', status: 'Connected', lastSync: '14 mins ago', tables: 14 },
+        { id: 'src-2', name: 'PostgreSQL Core Billing', type: 'Relational DB', status: 'Connected', lastSync: '32 mins ago', tables: 8 },
+        { id: 'src-3', name: 'Stripe Financial Feed', type: 'API Connector', status: 'Connected', lastSync: '1 hour ago', tables: 4 },
+        { id: 'src-4', name: 'AWS S3 Raw Exports', type: 'Object Storage', status: 'Needs Attention', lastSync: '2 days ago', tables: 6 }
+      ]
+    };
+
+    const PRESET_ANALYSES = {
+      'Analyze monthly revenue trends': {
+        summary: 'Total recognized revenue grew 14.6% across the trailing six months, rising from $312,400 in July to $428,900 in November. Growth was primarily driven by Annual Renewals (+22.1%) and Enterprise License expansions.',
+        metrics: [
+          { label: 'Total Period Revenue', value: '$2,184,300', note: 'Calculated sum (Jul–Nov)' },
+          { label: 'Monthly Avg Growth', value: '+5.4%', note: 'Compound monthly rate' },
+          { label: 'Median Deal Size', value: '$24,500', note: 'IQR: $12,100 – $38,400' },
+          { label: 'Forecast Confidence', value: '94.2%', note: 'R² = 0.94 linear fit' }
+        ],
+        labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec (Proj)'],
+        values: [312400, 334800, 351200, 389500, 428900, 452100],
+        findings: [
+          'Enterprise License contracts accounted for 46.8% of total revenue volume in November.',
+          'Customer churn-related refunds dropped from 3.1% in August to 1.2% in November.',
+          'Q4 pipeline velocity increased 18% compared to Q3 baseline across accounts > $25,000.'
+        ]
+      },
+      'Identify unusual transactions': {
+        summary: 'Out of 21,680 financial transactions evaluated using z-score > 2.8 and velocity rules, 14 records exhibited statistical anomalies. Two high-value entries exceeded departmental thresholds by more than 2.4x.',
+        metrics: [
+          { label: 'Records Scanned', value: '21,680', note: '100% population coverage' },
+          { label: 'Flagged Anomalies', value: '14', note: '0.06% of total volume' },
+          { label: 'Flagged Exposure', value: '$142,800', note: 'Combined anomaly value' },
+          { label: 'Mean Z-Score', value: '3.18σ', note: 'Threshold: 2.80σ' }
+        ],
+        labels: ['Finance', 'Sales', 'Operations', 'Engineering', 'Marketing'],
+        values: [68500, 33600, 21400, 11200, 8100],
+        findings: [
+          'TXN-90416 (Cobalt Financial, $68,500) is 2.7x above the Finance department 90-day mean.',
+          'TXN-90425 (Ironclad Security, $33,600) occurred outside standard billing window hours.'
+        ]
+      },
+      'Group expenses by department': {
+        summary: 'Departmental spend totaled $614,200 across five cost centers. Sales and Engineering represent 61.5% of total expenditure, while Operations achieved a 4.2% unit-cost reduction.',
+        metrics: [
+          { label: 'Total Spend', value: '$614,200', note: '5 active departments' },
+          { label: 'Highest Cost Center', value: 'Sales', note: '$198,400 (32.3%)' },
+          { label: 'Avg Per Dept', value: '$122,840', note: 'Std Dev: $49,120' },
+          { label: 'Budget Variance', value: '-2.1%', note: 'Under allocated budget' }
+        ],
+        labels: ['Sales', 'Engineering', 'Operations', 'Marketing', 'Finance'],
+        values: [198400, 179300, 104600, 78200, 53700],
+        findings: [
+          'Engineering cloud infrastructure spend grew 9.4% due to Q4 data pipeline backfills.',
+          'Marketing acquisition spend remained 6.8% under quarterly budget ceiling.'
+        ]
+      },
+      'Find duplicate customer records': {
+        summary: 'Fuzzy matching across email domain, tax ID, and normalized organization names identified 19 probable duplicate account clusters out of 28,410 customer records.',
+        metrics: [
+          { label: 'Accounts Scanned', value: '28,410', note: 'Fuzzy + exact key match' },
+          { label: 'Duplicate Clusters', value: '19', note: '38 total rows affected' },
+          { label: 'Match Confidence', value: '96.4%', note: 'Domain + Tax ID overlap' },
+          { label: 'Est. Cleanup Gain', value: '+1.8%', note: 'Quality score lift' }
+        ],
+        labels: ['Exact Email', 'Domain + Name', 'Phone Match', 'Tax ID'],
+        values: [8, 6, 3, 2],
+        findings: [
+          '8 records share identical primary billing email addresses with slightly different company suffixes.',
+          '11 records stem from manual CSV imports lacking unique external CRM IDs.'
+        ]
+      },
+      'Compare performance across categories': {
+        summary: 'Across 5 product categories, Enterprise License and Annual Renewal deliver 78.1% of gross margin while maintaining the lowest support escalation rates.',
+        metrics: [
+          { label: 'Top Category', value: 'Enterprise', note: '$1,022,400 revenue' },
+          { label: 'Highest Growth', value: 'Renewal', note: '+22.1% MoM' },
+          { label: 'Avg Gross Margin', value: '81.4%', note: 'Weighted across SKUs' },
+          { label: 'Categories', value: '5', note: '42,850 records' }
+        ],
+        labels: ['Enterprise', 'Renewal', 'Consulting', 'Data Add-on', 'API Usage'],
+        values: [1022400, 684200, 289100, 112400, 76200],
+        findings: [
+          'Data Add-on attach rate reached 34% among Enterprise License holders.',
+          'API Usage shows highest transaction frequency (124 orders/mo) with lowest average ticket ($614).'
+        ]
+      }
+    };
+
+    let activeChartInstance = null;
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function fmtNum(n) { return Number(n).toLocaleString('en-US'); }
+    function fmtUsd(n) { return '$' + Number(n).toLocaleString('en-US'); }
+
+    function statusBadge(status) {
+      const map = {
+        Verified: 'bg-[#E8EFEA] text-[#1F513F] border-[#C6D8CD]',
+        Completed: 'bg-[#E8EFEA] text-[#1F513F] border-[#C6D8CD]',
+        Connected: 'bg-[#E8EFEA] text-[#1F513F] border-[#C6D8CD]',
+        'Needs Review': 'bg-[#FDF6E7] text-[#8A5A10] border-[#EEDBB3]',
+        Pending: 'bg-[#FDF6E7] text-[#8A5A10] border-[#EEDBB3]',
+        'Needs Attention': 'bg-[#FDF6E7] text-[#8A5A10] border-[#EEDBB3]',
+        Flagged: 'bg-[#FBECEB] text-[#9B2C2C] border-[#ECC5C2]',
+        Refunded: 'bg-[#F0F2EF] text-[#737B75] border-[#E5E9E4]',
+        Processing: 'bg-[#EBF3F9] text-[#1E4E79] border-[#C5D9EB]'
+      };
+      const dot = {
+        Verified: 'bg-[#263D35]', Completed: 'bg-[#263D35]', Connected: 'bg-[#263D35]',
+        'Needs Review': 'bg-[#B7791F]', Pending: 'bg-[#B7791F]', 'Needs Attention': 'bg-[#B7791F]',
+        Flagged: 'bg-[#9B2C2C]', Refunded: 'bg-[#737B75]', Processing: 'bg-[#2B6CB0]'
+      };
+      return `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 text-[11px] font-medium rounded border whitespace-nowrap ${map[status] || 'bg-[#F0F2EF] text-[#737B75] border-[#E5E9E4]'}">
+        <span class="w-1.5 h-1.5 rounded-full ${dot[status] || 'bg-[#737B75]'}"></span>${status}
+      </span>`;
+    }
+
+    function showToast(title, desc = '') {
+      const stack = document.getElementById('toast-stack');
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto bg-white border border-[#E5E9E4] rounded-md shadow-sm p-3.5 flex items-start justify-between gap-3';
+      el.innerHTML = `<div class="flex items-start gap-2.5">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-[#263D35] mt-0.5 shrink-0"></i>
+        <div><div class="text-[13px] font-medium text-[#202722]">${title}</div>${desc ? `<div class="text-[12px] text-[#737B75] mt-0.5">${desc}</div>` : ''}</div>
+      </div>`;
+      stack.appendChild(el);
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => el.remove(), 3400);
+    }
+
+    function downloadCsv(filename, headers, rows) {
+      const esc = (v) => {
+        const s = String(v ?? '');
+        return s.includes(',') || s.includes('"') ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      const csv = [headers.map(esc).join(','), ...rows.map(r => r.map(esc).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // SIDEBAR & NAVIGATION RENDERING
+    // =========================================================================
+    const NAV_SECTIONS = [
+      { title: 'OVERVIEW', items: [
+        { id: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard' },
+        { id: 'workspace', label: 'My Workspace', icon: 'briefcase' }
+      ]},
+      { title: 'DATA MANAGEMENT', items: [
+        { id: 'datasets', label: 'All Datasets', icon: 'database' },
+        { id: 'categories', label: 'Categories', icon: 'folder-kanban' },
+        { id: 'sources', label: 'Data Sources', icon: 'plug' },
+        { id: 'import', label: 'Import Data', icon: 'upload' }
+      ]},
+      { title: 'INTELLIGENCE', items: [
+        { id: 'ai-analysis', label: 'AI Analysis', icon: 'sparkles' },
+        { id: 'assistant', label: 'AI Assistant', icon: 'message-square-text' },
+        { id: 'reports', label: 'Reports', icon: 'file-bar-chart-2' }
+      ]},
+      { title: 'SYSTEM', items: [
+        { id: 'logs', label: 'Activity Logs', icon: 'history' },
+        { id: 'settings', label: 'Settings', icon: 'settings' }
+      ]}
+    ];
+
+    function buildSidebarHtml(isMobile) {
+      const c = !isMobile && state.sidebarCollapsed;
+      return `
+        <div class="h-14 px-3.5 flex items-center justify-between border-b border-[#E5E9E4] shrink-0">
+          <button data-nav="dashboard" class="flex items-center gap-2.5 text-left focus:outline-none">
+            <div class="w-7 h-7 rounded-md bg-[#263D35] flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 17.5h7M17.5 14v7"></path>
+              </svg>
+            </div>
+            ${!c ? '<span class="text-[15px] font-semibold tracking-tight text-[#202722]">DataCore</span>' : ''}
+          </button>
+          ${!isMobile
+            ? `<button id="collapse-sidebar-btn" aria-label="Toggle sidebar" class="p-1 rounded text-[#737B75] hover:text-[#202722] hover:bg-[#F0F2EF]"><i data-lucide="${c ? 'chevron-right' : 'chevron-left'}" class="w-4 h-4"></i></button>`
+            : `<button id="close-mobile-drawer" aria-label="Close navigation" class="p-1 rounded text-[#737B75] hover:text-[#202722] hover:bg-[#F0F2EF]"><i data-lucide="x" class="w-4 h-4"></i></button>`
+          }
+        </div>
+        ${!c ? `
+        <div class="px-3 pt-3 pb-2 shrink-0">
+          <button id="ws-cycle-btn" class="w-full flex items-center justify-between px-2.5 py-2 rounded-md border border-[#E5E9E4] bg-[#F7F8F6] hover:bg-[#F0F2EF] transition-colors">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-5 h-5 rounded bg-[#263D35] text-white text-[10px] font-semibold flex items-center justify-center shrink-0">${state.currentWorkspace.name[0]}</div>
+              <div class="text-[12px] font-medium text-[#202722] truncate">${state.currentWorkspace.name}</div>
+            </div>
+            <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-[#737B75] shrink-0"></i>
+          </button>
+        </div>` : ''}
+        <nav class="flex-1 overflow-y-auto px-2.5 py-2 space-y-4">
+          ${NAV_SECTIONS.map(sec => `
+            <div>
+              ${!c ? `<div class="px-2.5 pb-1.5 text-[10px] font-semibold tracking-wider text-[#A0A7A1] uppercase">${sec.title}</div>` : ''}
+              <div class="space-y-0.5">
+                ${sec.items.map(it => {
+                  const active = state.activePage === it.id || (state.activePage === 'dataset-detail' && it.id === 'datasets');
+                  return `<button data-nav="${it.id}" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[13px] transition-colors ${active ? 'bg-[#E8EFEA] text-[#263D35] font-medium' : 'text-[#737B75] hover:text-[#202722] hover:bg-[#F0F2EF]'} ${c ? 'justify-center' : ''}">
+                    <i data-lucide="${it.icon}" class="w-4 h-4 shrink-0"></i>
+                    ${!c ? `<span class="truncate">${it.label}</span>` : ''}
+                  </button>`;
+                }).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </nav>
+        <div class="p-2.5 border-t border-[#E5E9E4] shrink-0">
+          <div data-nav="settings" class="flex items-center gap-2.5 p-1.5 rounded-md hover:bg-[#F0F2EF] cursor-pointer ${c ? 'justify-center' : ''}">
+            <div class="w-8 h-8 rounded-full bg-[#263D35] text-white text-[12px] font-medium flex items-center justify-center shrink-0">AM</div>
+            ${!c ? `<div class="min-w-0 flex-1"><div class="text-[13px] font-medium text-[#202722] truncate">Alex Morgan</div><div class="text-[11px] text-[#737B75] truncate">alex@datacore.io</div></div>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSidebars() {
+      const desktop = document.getElementById('desktop-sidebar');
+      desktop.className = `hidden md:flex flex-col shrink-0 border-r border-[#E5E9E4] bg-white sticky top-0 h-screen transition-all duration-200 ${state.sidebarCollapsed ? 'w-[64px]' : 'w-[250px]'}`;
+      desktop.innerHTML = buildSidebarHtml(false);
+      document.getElementById('mobile-sidebar-slot').innerHTML = buildSidebarHtml(true);
+
+      const activeDs = state.datasets.find(d => d.id === state.selectedDatasetId) || state.datasets[0];
+      const crumbMap = {
+        dashboard: ['Overview', 'Dashboard'],
+        workspace: ['Overview', 'My Workspace'],
+        datasets: ['Data Management', 'All Datasets'],
+        'dataset-detail': ['Data Management', 'All Datasets', activeDs.name],
+        categories: ['Data Management', 'Categories'],
+        sources: ['Data Management', 'Data Sources'],
+        import: ['Data Management', 'Import Data'],
+        'ai-analysis': ['Intelligence', 'AI Analysis'],
+        assistant: ['Intelligence', 'AI Assistant'],
+        reports: ['Intelligence', 'Reports'],
+        logs: ['System', 'Activity Logs'],
+        settings: ['System', 'Settings']
+      };
+      const crumbs = crumbMap[state.activePage] || ['Dashboard'];
+      document.getElementById('breadcrumbs').innerHTML =
+        `<span class="text-[#737B75] hidden sm:inline">DataCore</span>` +
+        crumbs.map((c, i) => `<span class="text-[#A0A7A1] hidden sm:inline">/</span><span class="${i === crumbs.length - 1 ? 'font-medium text-[#202722] truncate' : 'text-[#737B75] hidden sm:inline'}">${c}</span>`).join('');
+
+      document.querySelectorAll('[data-nav]').forEach(el => {
+        el.onclick = () => {
+          state.activePage = el.getAttribute('data-nav');
+          document.getElementById('mobile-drawer').classList.add('hidden');
+          renderApp();
+        };
+      });
+      const colBtn = document.getElementById('collapse-sidebar-btn');
+      if (colBtn) colBtn.onclick = () => { state.sidebarCollapsed = !state.sidebarCollapsed; renderSidebars(); if (window.lucide) lucide.createIcons(); };
+      const closeMob = document.getElementById('close-mobile-drawer');
+      if (closeMob) closeMob.onclick = () => document.getElementById('mobile-drawer').classList.add('hidden');
+      const wsBtn = document.getElementById('ws-cycle-btn');
+      if (wsBtn) wsBtn.onclick = () => {
+        const idx = WORKSPACES.findIndex(w => w.id === state.currentWorkspace.id);
+        state.currentWorkspace = WORKSPACES[(idx + 1) % WORKSPACES.length];
+        renderSidebars();
+        if (window.lucide) lucide.createIcons();
+        showToast('Workspace switched', `Active workspace: ${state.currentWorkspace.name}`);
+      };
+    }
+
+    // =========================================================================
+    // PAGE RENDERERS
+    // =========================================================================
+    function renderDashboard() {
+      const totalRecs = state.datasets.reduce((s, d) => s + d.records, 0);
+      const filtered = state.datasets.filter(d => {
+        const mSearch = d.name.toLowerCase().includes(state.dashSearch.toLowerCase()) || d.category.toLowerCase().includes(state.dashSearch.toLowerCase());
+        const mCat = state.dashCategory === 'All' || d.category === state.dashCategory;
+        return mSearch && mCat;
+      }).sort((a, b) => {
+        const dir = state.dashSortAsc ? 1 : -1;
+        if (state.dashSortKey === 'name') return a.name.localeCompare(b.name) * dir;
+        if (state.dashSortKey === 'records') return (a.records - b.records) * dir;
+        return (a.lastUpdatedDays - b.lastUpdatedDays) * dir;
+      });
+      const pageSize = 5;
+      const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+      const pageRows = filtered.slice((state.dashPage - 1) * pageSize, state.dashPage * pageSize);
+
+      document.getElementById('app-main').innerHTML = `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h1 class="text-[24px] sm:text-[26px] font-semibold tracking-tight text-[#202722]">Good morning, Alex</h1>
+              <p class="text-[13px] text-[#737B75] mt-1">Here's what's happening with your data today.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button data-nav="ai-analysis" class="h-9 px-3.5 text-[13px] font-medium rounded-md bg-white border border-[#E5E9E4] hover:bg-[#F0F2EF] inline-flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#263D35]"></i> Run AI Analysis
+              </button>
+              <button data-nav="import" class="h-9 px-3.5 text-[13px] font-medium rounded-md bg-[#263D35] text-white hover:bg-[#1D302A] inline-flex items-center gap-1.5">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i> Import Dataset
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-white border border-[#E5E9E4] rounded-lg p-4">
+              <div class="flex items-center justify-between text-[#737B75] mb-2"><span class="text-[12px] font-medium">Total Records</span><i data-lucide="database" class="w-4 h-4"></i></div>
+              <div class="text-[24px] font-semibold text-[#202722] tabular-nums">${fmtNum(totalRecs)}</div>
+              <div class="mt-1.5 text-[12px]"><span class="text-[#1F513F] font-medium">+12.8%</span> <span class="text-[#737B75]">this month</span></div>
+            </div>
+            <div class="bg-white border border-[#E5E9E4] rounded-lg p-4">
+              <div class="flex items-center justify-between text-[#737B75] mb-2"><span class="text-[12px] font-medium">Total Datasets</span><i data-lucide="layers" class="w-4 h-4"></i></div>
+              <div class="text-[24px] font-semibold text-[#202722] tabular-nums">${state.datasets.length + 18}</div>
+              <div class="mt-1.5 text-[12px]"><span class="text-[#1F513F] font-medium">+3 new datasets</span> <span class="text-[#737B75]">this week</span></div>
+            </div>
+            <div class="bg-white border border-[#E5E9E4] rounded-lg p-4">
+              <div class="flex items-center justify-between text-[#737B75] mb-2"><span class="text-[12px] font-medium">Storage Used</span><i data-lucide="hard-drive" class="w-4 h-4"></i></div>
+              <div class="text-[24px] font-semibold text-[#202722] tabular-nums">4.8 GB</div>
+              <div class="mt-2 space-y-1">
+                <div class="w-full h-1.5 bg-[#F0F2EF] rounded-full overflow-hidden"><div class="h-full bg-[#263D35] rounded-full" style="width:48%"></div></div>
+                <div class="text-[12px] text-[#737B75]">48% of available storage</div>
+              </div>
+            </div>
+            <div class="bg-white border border-[#E5E9E4] rounded-lg p-4">
+              <div class="flex items-center justify-between text-[#737B75] mb-2"><span class="text-[12px] font-medium">AI Analyses</span><i data-lucide="cpu" class="w-4 h-4"></i></div>
+              <div class="text-[24px] font-semibold text-[#202722] tabular-nums">186</div>
+              <div class="mt-1.5 text-[12px]"><span class="text-[#1F513F] font-medium">+18.4%</span> <span class="text-[#737B75]">this month</span></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+            <div class="xl:col-span-2 bg-white border border-[#E5E9E4] rounded-lg p-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div>
+                  <h2 class="text-[16px] font-semibold text-[#202722]">Data Growth Overview</h2>
+                  <p class="text-[12px] text-[#737B75] mt-0.5">Cumulative structured records indexed across workspace</p>
+                </div>
+                <div class="inline-flex items-center bg-[#F7F8F6] border border-[#E5E9E4] rounded-md p-0.5 self-start">
+                  ${['7D', '30D', '90D'].map(r => `<button data-range="${r}" class="px-2.5 py-1 text-[12px] font-medium rounded ${state.chartRange === r ? 'bg-white text-[#202722] border border-[#E5E9E4]' : 'text-[#737B75] hover:text-[#202722]'}">${r}</button>`).join('')}
+                </div>
+              </div>
+              <div class="relative h-64"><canvas id="dash-growth-chart"></canvas></div>
+            </div>
+
+            <div class="bg-white border border-[#E5E9E4] rounded-lg p-5 flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="text-[16px] font-semibold text-[#202722]">Recent Activity</h2>
+                <button data-nav="logs" class="text-[12px] font-medium text-[#263D35] hover:underline">View all</button>
+              </div>
+              <div class="space-y-3.5">
+                ${state.activities.slice(0, 5).map(a => `
+                  <div class="flex items-start gap-3">
+                    <div class="w-7 h-7 rounded-md bg-[#F0F2EF] border border-[#E5E9E4] flex items-center justify-center shrink-0 mt-0.5">
+                      <i data-lucide="${a.icon}" class="w-3.5 h-3.5 text-[#263D35]"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <div class="text-[13px] font-medium text-[#202722]">${a.action}</div>
+                      <div class="text-[12px] text-[#737B75] truncate">${a.target}</div>
+                      <div class="text-[11px] text-[#A0A7A1] mt-0.5">${a.actor} · ${a.timestamp}</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white border border-[#E5E9E4] rounded-lg">
+            <div class="p-4 border-b border-[#E5E9E4] flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-[16px] font-semibold text-[#202722]">Recent Datasets</h2>
+                <p class="text-[12px] text-[#737B75]">Select a dataset to inspect rows, schema, and quality metrics</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="dash-search-input" type="text" value="${state.dashSearch}" placeholder="Filter datasets..." class="h-8 px-3 text-[13px] bg-[#F7F8F6] border border-[#E5E9E4] rounded-md focus:outline-none focus:bg-white focus:border-[#263D35] w-48" />
+                <select id="dash-cat-select" class="h-8 px-2.5 text-[12px] bg-white border border-[#E5E9E4] rounded-md">
+                  <option value="All">All Categories</option>
+                  ${['Sales', 'Customers', 'Operations', 'Finance', 'HR', 'Marketing'].map(c => `<option ${state.dashCategory === c ? 'selected' : ''} value="${c}">${c}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            ${state.dashSelectedIds.length > 0 ? `
+              <div class="px-4 py-2 bg-[#E8EFEA] border-b border-[#C6D8CD] flex items-center justify-between text-[12px]">
+                <span class="font-medium text-[#263D35]">${state.dashSelectedIds.length} selected</span>
+                <div class="flex items-center gap-2">
+                  <button id="dash-bulk-export" class="h-7 px-2.5 rounded bg-white border border-[#E5E9E4] font-medium">Export CSV</button>
+                  <button id="dash-bulk-delete" class="h-7 px-2.5 rounded bg-[#FBECEB] text-[#9B2C2C] border border-[#ECC5C2] font-medium">Delete</button>
+                </div>
+              </div>
+            ` : ''}
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-[#E5E9E4] bg-[#F7F8F6] text-[12px] font-medium text-[#737B75]">
+                    <th class="py-2.5 pl-4 pr-2 w-9"><input id="dash-select-all" type="checkbox" ${pageRows.length && pageRows.every(d => state.dashSelectedIds.includes(d.id)) ? 'checked' : ''} class="accent-[#263D35]" /></th>
+                    <th class="py-2.5 px-3"><button data-sort="name" class="inline-flex items-center gap-1 hover:text-[#202722]">Dataset Name</button></th>
+                    <th class="py-2.5 px-3">Category</th>
+                    <th class="py-2.5 px-3"><button data-sort="records" class="inline-flex items-center gap-1 hover:text-[#202722]">Records</button></th>
+                    <th class="py-2.5 px-3"><button data-sort="lastUpdatedDays" class="inline-flex items-center gap-1 hover:text-[#202722]">Last Updated</button></th>
+                    <th class="py-2.5 px-3">Storage</th>
+                    <th class="py-2.5 px-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#E5E9E4] text-[13px]">
+                  ${pageRows.map(ds => `
+                    <tr class="hover:bg-[#F7F8F6] transition-colors">
+                      <td class="py-3 pl-4 pr-2"><input data-check-ds="${ds.id}" type="checkbox" ${state.dashSelectedIds.includes(ds.id) ? 'checked' : ''} class="accent-[#263D35]" /></td>
+                      <td class="py-3 px-3"><button data-open-ds="${ds.id}" class="font-medium text-[#202722] hover:text-[#263D35] hover:underline text-left">${ds.name}</button></td>
+                      <td class="py-3 px-3 text-[#737B75]">${ds.category}</td>
+                      <td class="py-3 px-3 tabular-nums">${fmtNum(ds.records)}</td>
+                      <td class="py-3 px-3 text-[#737B75]">${ds.lastUpdated}</td>
+                      <td class="py-3 px-3 tabular-nums text-[#737B75]">${ds.storage}</td>
+                      <td class="py-3 px-3">${statusBadge(ds.status)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+            <div class="px-4 py-3 border-t border-[#E5E9E4] flex items-center justify-between text-[12px] text-[#737B75]">
+              <span>Showing ${pageRows.length} of ${filtered.length} datasets</span>
+              <div class="flex items-center gap-1.5">
+                <button id="dash-prev" ${state.dashPage <= 1 ? 'disabled' : ''} class="h-8 px-2.5 rounded border border-[#E5E9E4] bg-white disabled:opacity-50">Previous</button>
+                <span class="px-2 tabular-nums">Page ${state.dashPage} of ${totalPages}</span>
+                <button id="dash-next" ${state.dashPage >= totalPages ? 'disabled' : ''} class="h-8 px-2.5 rounded border border-[#E5E9E4] bg-white disabled:opacity-50">Next</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Bind Dashboard Events
+      document.querySelectorAll('[data-range]').forEach(b => b.onclick = () => { state.chartRange = b.getAttribute('data-range'); renderDashboard(); });
+      document.getElementById('dash-search-input').oninput = (e) => { state.dashSearch = e.target.value; state.dashPage = 1; renderDashboard(); };
+      document.getElementById('dash-cat-select').onchange = (e) => { state.dashCategory = e.target.value; state.dashPage = 1; renderDashboard(); };
+      document.querySelectorAll('[data-sort]').forEach(b => b.onclick = () => {
+        const k = b.getAttribute('data-sort');
+        if (state.dashSortKey === k) state.dashSortAsc = !state.dashSortAsc;
+        else { state.dashSortKey = k; state.dashSortAsc = true; }
+        renderDashboard();
+      });
+      document.querySelectorAll('[data-open-ds]').forEach(b => b.onclick = () => {
+        state.selectedDatasetId = b.getAttribute('data-open-ds');
+        state.activePage = 'dataset-detail';
+        renderApp();
+      });
+      document.querySelectorAll('[data-check-ds]').forEach(cb => cb.onchange = () => {
+        const id = cb.getAttribute('data-check-ds');
+        if (cb.checked) state.dashSelectedIds.push(id);
+        else state.dashSelectedIds = state.dashSelectedIds.filter(x => x !== id);
+        renderDashboard();
+      });
+      const selAll = document.getElementById('dash-select-all');
+      if (selAll) selAll.onchange = () => {
+        if (selAll.checked) state.dashSelectedIds = Array.from(new Set([...state.dashSelectedIds, ...pageRows.map(d => d.id)]));
+        else state.dashSelectedIds = state.dashSelectedIds.filter(id => !pageRows.some(r => r.id === id));
+        renderDashboard();
+      };
+      const be = document.getElementById('dash-bulk-export');
+      if (be) be.onclick = () => {
+        const sel = state.datasets.filter(d => state.dashSelectedIds.includes(d.id));
+        downloadCsv('datacore_export.csv', ['Name', 'Category', 'Records', 'Status'], sel.map(d => [d.name, d.category, d.records, d.status]));
+        showToast('Export complete', `Exported ${sel.length} datasets.`);
+      };
+      const bd = document.getElementById('dash-bulk-delete');
+      if (bd) bd.onclick = () => {
+        state.datasets = state.datasets.filter(d => !state.dashSelectedIds.includes(d.id));
+        state.dashSelectedIds = [];
+        renderDashboard();
+        showToast('Datasets removed');
+      };
+      document.getElementById('dash-prev').onclick = () => { if (state.dashPage > 1) { state.dashPage--; renderDashboard(); } };
+      document.getElementById('dash-next').onclick = () => { if (state.dashPage < totalPages) { state.dashPage++; renderDashboard(); } };
+      document.querySelectorAll('#app-main [data-nav]').forEach(el => el.onclick = () => { state.activePage = el.getAttribute('data-nav'); renderApp(); });
+
+      // Draw Chart.js Line Chart
+      const series = state.chartRange === '7D'
+        ? { labels: ['Nov 29', 'Nov 30', 'Dec 01', 'Dec 02', 'Dec 03', 'Dec 04', 'Dec 05'], data: [123200, 124800, 125400, 126150, 126900, 127700, 128450] }
+        : state.chartRange === '90D'
+        ? { labels: ['Sep 10', 'Sep 25', 'Oct 10', 'Oct 25', 'Nov 10', 'Nov 25', 'Dec 05'], data: [64000, 72500, 81400, 91200, 102800, 119200, 128450] }
+        : { labels: ['Nov 06', 'Nov 12', 'Nov 18', 'Nov 24', 'Nov 30', 'Dec 05'], data: [98200, 104900, 111800, 118100, 124800, 128450] };
+
+      const ctx = document.getElementById('dash-growth-chart');
+      if (activeChartInstance) activeChartInstance.destroy();
+      if (ctx && window.Chart) {
+        activeChartInstance = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: series.labels,
+            datasets: [{
+              label: 'Total Records',
+              data: series.data,
+              borderColor: '#263D35',
+              backgroundColor: 'rgba(38, 61, 53, 0.08)',
+              fill: true,
+              tension: 0.3,
+              borderWidth: 2,
+              pointRadius: 3,
+              pointBackgroundColor: '#263D35'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: '#737B75', font: { size: 11 } } },
+              y: { grid: { color: '#E5E9E4' }, ticks: { color: '#737B75', font: { size: 11 }, callback: v => Math.round(v/1000) + 'k' } }
+            }
+          }
+        });
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderDatasets() {
+      const filtered = state.datasets.filter(d => {
+        const mS = d.name.toLowerCase().includes(state.dsSearch.toLowerCase()) || d.description.toLowerCase().includes(state.dsSearch.toLowerCase());
+        const mC = state.dsCategory === 'All' || d.category === state.dsCategory;
+        return mS && mC;
+      });
+      document.getElementById('app-main').innerHTML = `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-[24px] font-semibold tracking-tight text-[#202722]">All Datasets</h1>
+              <p class="text-[13px] text-[#737B75] mt-1">Manage, organize, and explore your structured data.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="ds-export-all" class="h-9 px-3.5 text-[13px] font-medium rounded-md bg-white border border-[#E5E9E4] hover:bg-[#F0F2EF] inline-flex items-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i> Export</button>
+              <button id="ds-create-btn" class="h-9 px-3.5 text-[13px] font-medium rounded-md bg-white border border-[#E5E9E4] hover:bg-[#F0F2EF] inline-flex items-center gap-1.5"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Create Dataset</button>
+              <button data-nav="import" class="h-9 px-3.5 text-[13px] font-medium rounded-md bg-[#263D35] text-white hover:bg-[#1D302A] inline-flex items-center gap-1.5"><i data-lucide="upload" class="w-3.5 h-3.5"></i> Import Dataset</button>
+            </div>
+          </div>
+          <div class="bg-white border border-[#E5E9E4] rounded-lg p-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="all-ds-search" type="text" value="${state.dsSearch}" placeholder="Search datasets..." class="h-8 px-3 text-[13px] bg-[#F7F8F6] border border-[#E5E9E4] rounded-md w-60 focus:outline-none focus:bg-white focus:border-[#263D35]" />
+              <select id="all-ds-cat" class="h-8 px-2.5 text-[12px] bg-white border border-[#E5E9E4] rounded-md">
+                <option value="All">Category: All</option>
+                ${['Sales', 'Customers', 'Operations', 'Finance', 'HR', 'Marketing'].map(c => `<option ${state.dsCategory === c ? 'selected' : ''} value="${c}">${c}</option>`).join('')}
+              </select>
+            </div>
+            <div class="inline-flex border border-[#E5E9E4] rounded-md bg-[#F7F8F6] p-0.5">
+              <button data-view="table" class="p-1.5 rounded ${state.dsViewMode === 'table' ? 'bg-white text-[#202722]' : 'text-[#737B75]'}"><i data-lucide="list" class="w-3.5 h-3.5"></i></button>
+              <button data-view="grid" class="p-1.5 rounded ${state.dsViewMode === 'grid' ? 'bg-white text-[#202722]' : 'text-[#737B75]'}"><i data-lucide="grid" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </div>
+          ${state.dsViewMode === 'table' ? `
+            <div class="bg-white border border-[#E5E9E4] rounded-lg overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead><tr class="bg-[#F7F8F6] border-b border-[#E5E9E4] text-[12px] font-medium text-[#737B75]">
+                  <th class="py-2.5 px-4">Dataset</th><th class="py-2.5 px-3">Category</th><th class="py-2.5 px-3">Records</th><th class="py-2.5 px-3">Format</th><th class="py-2.5 px-3">Last Modified</th><th class="py-2.5 px-3">Owner</th><th class="py-2.5 px-3">Status</th>
+                </tr></thead>
+                <tbody class="divide-y divide-[#E5E9E4] text-[13px]">
+                  ${filtered.map(ds => `
+                    <tr data-open-ds="${ds.id}" class="hover:bg-[#F7F8F6] cursor-pointer">
+                      <td class="py-3 px-4"><div class="font-medium text-[#202722]">${ds.name}</div><div class="text-[12px] text-[#737B75] truncate max-w-xs">${ds.description}</div></td>
+                      <td class="py-3 px-3 text-[#737B75]">${ds.category}</td>
+                      <td class="py-3 px-3 tabular-nums">${fmtNum(ds.records)}</td>
+                      <td class="py-3 px-3 font-mono text-[11px]">${ds.format}</td>
+                      <td class="py-3 px-3 text-[#737B75]">${ds.lastUpdated}</td>
+                      <td class="py-3 px-3 text-[#737B75]">${ds.owner}</td>
+                      <td class="py-3 px-3">${statusBadge(ds.status)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              ${filtered.map(ds => `
+                <div data-open-ds="${ds.id}" class="bg-white border border-[#E5E9E4] rounded-lg p-4 hover:border-[#263D35]/50 cursor-pointer flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-2"><span class="px-1.5 py-0.5 text-[11px] font-mono bg-[#F0F2EF] border border-[#E5E9E4] rounded">${ds.format}</span>${statusBadge(ds.status)}</div>
+                    <h3 class="text-[15px] font-semibold text-[#202722]">${ds.name}</h3>
+                    <p class="text-[12px] text-[#737B75] mt-1">${ds.description}</p>
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-[#E5E9E4] flex justify-between text-[12px] text-[#737B75]">
+                    <span class="tabular-nums font-medium text-[#202722]">${fmtNum(ds.records)} rows</span><span>${ds.category} · ${ds.lastUpdated}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+      document.getElementById('all-ds-search').oninput = (e) => { state.dsSearch = e.target.value; renderDatasets(); };
+      document.getElementById('all-ds-cat').onchange = (e) => { state.dsCategory = e.target.value; renderDatasets(); };
+      document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { state.dsViewMode = b.getAttribute('data-view'); renderDatasets(); });
+      document.querySelectorAll('[data-open-ds]').forEach(el => el.onclick = () => { state.selectedDatasetId = el.getAttribute('data-open-ds'); state.activePage = 'dataset-detail'; renderApp(); });
+      document.getElementById('ds-create-btn').onclick = () => document.getElementById('create-dataset-modal').classList.remove('hidden');
+      document.getElementById('ds-export-all').onclick = () => {
+        downloadCsv('all_datasets.csv', ['Name', 'Category', 'Records', 'Format', 'Status'], filtered.map(d => [d.name, d.category, d.records, d.format, d.status]));
+        showToast('Export complete', `Exported ${filtered.length} datasets.`);
+      };
+      document.querySelectorAll('#app-main [data-nav]').forEach(el => el.onclick = () => { state.activePage = el.getAttribute('data-nav'); renderApp(); });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderDatasetDetail() {
+      const ds = state.datasets.find(d => d.id === state.selectedDatasetId) || state.datasets[0];
+      const rows = state.transactions.filter(r => {
+        const q = state.detailSearch.toLowerCase();
+        const mQ = r.id.toLowerCase().includes(q) || r.customer.toLowerCase().includes(q) || r.category.toLowerCase().includes(q);
+        const mD = state.detailDept === 'All' || r.department === state.detailDept;
+        const mS = state.detailStatus === 'All' || r.status === state.detailStatus;
+        return mQ && mD && mS;
+      });
+      document.getElementById('app-main').innerHTML = `
+        <div class="space-y-5">
+          <div>
+            <button data-nav="datasets" class="inline-flex items-center gap-1.5 text-[12px] text-[#737B75] hover:text-[#202722] mb-2"><i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to All Datasets</button>
+            <div class="flex flex-col md:flex-row md:items-start justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2.5"><h1 class="text-[24px] font-semibold text-[#202722]">${ds.name}</h1>${statusBadge(ds.status)}</div>
+                <p class="text-[13px] text-[#737B75] mt-1 max-w-2xl">${ds.description}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="detail-export-btn" class="h-9 px-3.5 text-[13px] font-medium rounded-md bg-white border border-[#E5E9E4] hover:bg-[#F0F2EF] inline-flex items-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i> Export</button>
+                <button id="detail-analyze-btn" class="h-9 px-3.5 text-[13px] font-medium rounded-md bg-[#263D35] text-white hover:bg-[#1D302A] inline-flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Analyze</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="border-b border-[#E5E9E4] flex items-center gap-6 overflow-x-auto">
+            ${['preview', 'overview', 'schema', 'history'].map(t => `<button data-dtab="${t}" class="pb-2.5 text-[13px] font-medium border-b-2 capitalize ${state.detailTab === t ? 'border-[#263D35] text-[#202722]' : 'border-transparent text-[#737B75] hover:text-[#202722]'}">${t === 'preview' ? 'Data Preview' : t}</button>`).join('')}
+          </div>
+
+          ${state.detailTab === 'preview' ? `
+            <div class="grid grid-cols-1 xl:grid-cols-4 gap-4 items-start">
+              <div class="xl:col-span-3 bg-white border border-[#E5E9E4] rounded-lg overflow-hidden">
+                <div class="p-3 border-b border-[#E5E9E4] bg-[#F7F8F6] flex flex-wrap gap-2">
+                  <input id="detail-search-in" type="text" value="${state.detailSearch}" placeholder="Search records..." class="h-8 px-3 text-[12px] bg-white border border-[#E5E9E4] rounded-md w-48" />
+                  <select id="detail-dept-sel" class="h-8 px-2 text-[12px] bg-white border border-[#E5E9E4] rounded-md">
+                    <option value="All">Dept: All</option>
+                    ${['Sales', 'Finance', 'Operations', 'Engineering', 'Marketing', 'Customer Success'].map(d => `<option ${state.detailDept === d ? 'selected' : ''} value="${d}">${d}</option>`).join('')}
+                  </select>
+                  <select id="detail-status-sel" class="h-8 px-2 text-[12px] bg-white border border-[#E5E9E4] rounded-md">
+                    <option value="All">Status: All</option>
+                    ${['Completed', 'Pending', 'Flagged', 'Refunded'].map(s => `<option ${state.detailStatus === s ? 'selected' : ''} value="${s}">${s}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse text-[13px]">
+                    <thead><tr class="bg-[#F0F2EF] border-b border-[#E5E9E4] text-[12px] font-medium text-[#737B75]">
+                      <th class="py-2 px-3 border-r border-[#E5E9E4]">Transaction ID</th><th class="py-2 px-3 border-r border-[#E5E9E4]">Date</th><th class="py-2 px-3 border-r border-[#E5E9E4]">Customer</th><th class="py-2 px-3 border-r border-[#E5E9E4]">Category</th><th class="py-2 px-3 border-r border-[#E5E9E4]">Amount</th><th class="py-2 px-3 border-r border-[#E5E9E4]">Department</th><th class="py-2 px-3">Status</th>
+                    </tr></thead>
+                    <tbody class="divide-y divide-[#E5E9E4]">
+                      ${rows.map(r => `
+                        <tr class="hover:bg-[#F7F8F6]">
+                          <td class="py-2.5 px-3 border-r border-[#E5E9E4] font-mono text-[12px]">${r.id}</td>
+                          <td class="py-2.5 px-3 border-r border-[#E5E9E4] tabular-nums text-[#737B75]">${r.date}</td>
+                          <td class="py-2.5 px-3 border-r border-[#E5E9E4] font-medium">${r.customer}</td>
+                          <td class="py-2.5 px-3 border-r border-[#E5E9E4] text-[#737B75]">${r.category}</td>
+                          <td class="py-2.5 px-3 border-r border-[#E5E9E4] tabular-nums font-medium">${fmtUsd(r.amount)}</td>
+                          <td class="py-2.5 px-3 border-r border-[#E5E9E4] text-[#737B75]">${r.department}</td>
+                          <td class="py-2.5 px-3">${statusBadge(r.status)}</td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="bg-white border border-[#E5E9E4] rounded-lg p-4 space-y-3">
+                <div class="flex justify-between"><h3 class="text-[14px] font-semibold">Dataset Health</h3><span class="text-[13px] font-semibold text-[#263D35] tabular-nums">${ds.qualityScore}%</span></div>
+                <div class="w-full h-1.5 bg-[#F0F2EF] rounded-full overflow-hidden"><div class="h-full bg-[#263D35]" style="width:${ds.qualityScore}%"></div></div>
+                <div class="space-y-2 text-[13px]">
+                  <div class="flex justify-between py-1.5 border-b border-[#E5E9E4]"><span class="text-[#737B75]">Total rows</span><span class="font-medium tabular-nums">${fmtNum(ds.records)}</span></div>
+                  <div class="flex justify-between py-1.5 border-b border-[#E5E9E4]"><span class="text-[#737B75]">Total columns</span><span class="font-medium tabular-nums">${ds.columns}</span></div>
+                  <div class="flex justify-between py-1.5 border-b border-[#E5E9E4]"><span class="text-[#737B75]">Missing values</span><span class="font-medium tabular-nums">${ds.missingValues}</span></div>
+                  <div class="flex justify-between py-1.5"><span class="text-[#737B75]">Duplicate records</span><span class="font-medium tabular-nums">${ds.duplicateRecords}</span></div>
+                </div>
+                <button id="clean-ds-btn" class="w-full h-9 rounded-md bg-[#263D35] text-white text-[13px] font-medium hover:bg-[#1D302A]">Clean & Validate</button>
+              </div>
+            </div>
+          ` : `
+            <div class="bg-white border border-[#E5E9E4] rounded-lg p-5 text-[13px] text-[#737B75]">
+              Showing ${state.detailTab} metadata for <strong class="text-[#202722]">${ds.name}</strong> (${fmtNum(ds.records)} records, format ${ds.format}, owner ${ds.owner}).
+            </div>
+          `}
+        </div>
+      `;
+      document.querySelectorAll('[data-dtab]').forEach(b => b.onclick = () => { state.detailTab = b.getAttribute('data-dtab'); renderDatasetDetail(); });
+      document.querySelectorAll('#app-main [data-nav]').forEach(el => el.onclick = () => { state.activePage = el.getAttribute('data-nav'); renderApp(); });
+      const si = document.getElementById('detail-search-in'); if (si) si.oninput = e => { state.detailSearch = e.target.value; renderDatasetDetail(); };
+      const dd = document.getElementById('detail-dept-sel'); if (dd) dd.onchange = e => { state.detailDept = e.target.value; renderDatasetDetail(); };
+      const dsSel = document.getElementById('detail-status-sel'); if (dsSel) dsSel.onchange = e => { state.detailStatus = e.target.value; renderDatasetDetail(); };
+      const cb = document.getElementById('clean-ds-btn');
+      if (cb) cb.onclick = () => { ds.missingValues = 0; ds.duplicateRecords = 0; ds.qualityScore = 99.9; ds.status = 'Verified'; renderDatasetDetail(); showToast('Validation complete', 'Resolved missing values and duplicates.'); };
+      document.getElementById('detail-export-btn').onclick = () => {
+        downloadCsv(`${ds.name.toLowerCase().replace(/\s+/g, '_')}.csv`, ['ID', 'Date', 'Customer', 'Category', 'Amount', 'Department', 'Status'], rows.map(r => [r.id, r.date, r.customer, r.category, r.amount, r.department, r.status]));
+        showToast('CSV exported');
+      };
+      document.getElementById('detail-analyze-btn').onclick = () => { state.aiDatasetId = ds.id; state.activePage = 'ai-analysis'; renderApp(); };
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderAIAnalysis() {
+      const ds = state.datasets.find(d => d.id === state.aiDatasetId) || state.datasets[0];
+      const res = PRESET_ANALYSES[state.aiPrompt] || PRESET_ANALYSES['Analyze monthly revenue trends'];
+      document.getElementById('app-main').innerHTML = `
+        <div class="space-y-4">
+          <div>
+            <h1 class="text-[24px] font-semibold tracking-tight text-[#202722]">AI Data Analysis</h1>
+            <p class="text-[13px] text-[#737B75] mt-1">Explore your datasets and discover meaningful insights.</p>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div class="lg:col-span-3 space-y-4">
+              <div class="bg-white border border-[#E5E9E4] rounded-lg p-3.5 space-y-2">
+                <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#737B75]">Target Dataset</label>
+                <select id="ai-ds-select" class="w-full h-9 px-2.5 text-[13px] bg-[#F7F8F6] border border-[#E5E9E4] rounded-md">
+                  ${state.datasets.map(d => `<option ${d.id === state.aiDatasetId ? 'selected' : ''} value="${d.id}">${d.name}</option>`).join('')}
+                </select>
+              </div>
+              <div class="bg-white border border-[#E5E9E4] rounded-lg p-3.5 space-y-1">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-[#737B75] mb-2">Prompt Library</div>
+                ${Object.keys(PRESET_ANALYSES).map(p => `<button data-ai-prompt="${p}" class="w-full text-left p-2 rounded text-[12px] ${state.aiPrompt === p ? 'bg-[#E8EFEA] text-[#263D35] font-medium' : 'hover:bg-[#F7F8F6]'}">${p}</button>`).join('')}
+              </div>
+            </div>
+            <div class="lg:col-span-6 space-y-4">
+              <form id="ai-form" class="bg-white border border-[#E5E9E4] rounded-lg p-4 flex gap-2">
+                <input id="ai-input" type="text" value="${state.aiPrompt}" class="flex-1 h-9 px-3 text-[13px] bg-[#F7F8F6] border border-[#E5E9E4] rounded-md focus:outline-none focus:bg-white focus:border-[#263D35]" />
+                <button type="submit" class="h-9 px-3.5 rounded-md bg-[#263D35] text-white text-[13px] font-medium hover:bg-[#1D302A]">Run Analysis</button>
+              </form>
+              <div class="bg-white border border-[#E5E9E4] rounded-lg p-5">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded bg-[#E8EFEA] text-[#263D35] mb-2">AI-Generated Narrative</span>
+                <h2 class="text-[16px] font-semibold text-[#202722] mb-1">Executive Summary</h2>
+                <p class="text-[13px] text-[#202722] leading-relaxed">${res.summary}</p>
+              </div>
+              <div class="bg-white border border-[#E5E9E4] rounded-lg p-4">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="text-[14px] font-semibold">Statistical Metrics</h3>
+                  <span class="px-2 py-0.5 text-[11px] font-mono rounded bg-[#F0F2EF] border border-[#E5E9E4]">Calculated Results</span>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  ${res.metrics.map(m => `<div class="p-3 rounded-md bg-[#F7F8F6] border border-[#E5E9E4]"><div class="text-[11px] text-[#737B75]">${m.label}</div><div class="text-[18px] font-semibold tabular-nums mt-0.5">${m.value}</div><div class="text-[11px] text-[#A0A7A1]">${m.note}</div></div>`).join('')}
+                </div>
+              </div>
+              <div class="bg-white border border-[#E5E9E4] rounded-lg p-4">
+                <div class="relative h-56"><canvas id="ai-chart"></canvas></div>
+              </div>
+            </div>
+            <div class="lg:col-span-3 bg-white border border-[#E5E9E4] rounded-lg p-4 space-y-2.5 text-[12px]">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-[#737B75]">Dataset Context</div>
+              <div class="text-[14px] font-semibold text-[#202722]">${ds.name}</div>
+              <div class="text-[#737B75]">${ds.description}</div>
+              <div class="pt-2 border-t border-[#E5E9E4] flex justify-between"><span class="text-[#737B75]">Records</span><span class="font-medium tabular-nums">${fmtNum(ds.records)}</span></div>
+              <div class="flex justify-between"><span class="text-[#737B75]">Quality Score</span><span class="font-medium text-[#1F513F]">${ds.qualityScore}%</span></div>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById('ai-ds-select').onchange = e => { state.aiDatasetId = e.target.value; renderAIAnalysis(); };
+      document.querySelectorAll('[data-ai-prompt]').forEach(b => b.onclick = () => { state.aiPrompt = b.getAttribute('data-ai-prompt'); renderAIAnalysis(); });
+      document.getElementById('ai-form').onsubmit = e => { e.preventDefault(); state.aiPrompt = document.getElementById('ai-input').value; renderAIAnalysis(); };
+
+      const ctx = document.getElementById('ai-chart');
+      if (activeChartInstance) activeChartInstance.destroy();
+      if (ctx && window.Chart) {
+        activeChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: { labels: res.labels, datasets: [{ data: res.values, backgroundColor: '#263D35', borderRadius: 4 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { grid: { color: '#E5E9E4' } } } }
+        });
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderImport() {
+      document.getElementById('app-main').innerHTML = `
+        <div class="max-w-3xl space-y-6">
+          <div>
+            <h1 class="text-[24px] font-semibold text-[#202722]">Import Data</h1>
+            <p class="text-[13px] text-[#737B75] mt-1">Ingest CSV, XLSX, or JSON files with automated schema validation.</p>
+          </div>
+          <div class="bg-white border border-[#E5E9E4] rounded-lg p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-[13px]">
+            ${['1. Upload file', '2. Preview data', '3. Configure', '4. Confirm'].map((s, i) => `
+              <div class="flex items-center gap-2 ${state.importStep === i + 1 ? 'font-semibold text-[#263D35]' : 'text-[#737B75]'}">${s}</div>
+            `).join('')}
+          </div>
+          <div class="bg-white border border-[#E5E9E4] rounded-lg p-6 space-y-4">
+            ${state.importStep === 1 ? `
+              <div class="border-2 border-dashed border-[#E5E9E4] rounded-lg p-8 text-center bg-[#F7F8F6]">
+                <i data-lucide="upload" class="w-8 h-8 text-[#263D35] mx-auto mb-3"></i>
+                <div class="text-[14px] font-medium">Select a CSV, XLSX, or JSON file</div>
+                <div class="mt-4 flex justify-center gap-2">
+                  <button id="imp-load-sample" class="h-9 px-3.5 rounded-md bg-[#263D35] text-white text-[13px] font-medium">Load Sample CSV (1,420 rows)</button>
+                </div>
+              </div>
+              ${state.importValidated ? `<div class="p-3 rounded bg-[#E8EFEA] text-[#1F513F] text-[13px] font-medium">Validated: ${state.importFileName} (${state.importSize})</div>` : ''}
+              <div class="flex justify-end"><button id="imp-next-1" ${!state.importValidated ? 'disabled' : ''} class="h-9 px-4 rounded-md bg-[#263D35] text-white text-[13px] font-medium disabled:opacity-50">Continue</button></div>
+            ` : state.importStep === 2 ? `
+              <h2 class="text-[16px] font-semibold">Data Preview — ${state.importFileName}</h2>
+              <div class="overflow-x-auto border border-[#E5E9E4] rounded">
+                <table class="w-full text-left text-[13px]"><thead><tr class="bg-[#F7F8F6] border-b border-[#E5E9E4] text-[12px] text-[#737B75]"><th class="p-2">transaction_id</th><th class="p-2">customer</th><th class="p-2">amount</th><th class="p-2">status</th></tr></thead>
+                <tbody class="divide-y divide-[#E5E9E4]"><tr><td class="p-2 font-mono">TXN-91001</td><td class="p-2">Lumina Cloud</td><td class="p-2">$32,000</td><td class="p-2">Completed</td></tr><tr><td class="p-2 font-mono">TXN-91002</td><td class="p-2">Helios Biotech</td><td class="p-2">$18,500</td><td class="p-2">Completed</td></tr></tbody></table>
+              </div>
+              <div class="flex justify-between"><button id="imp-back-2" class="h-9 px-3.5 rounded-md border border-[#E5E9E4]">Back</button><button id="imp-next-2" class="h-9 px-4 rounded-md bg-[#263D35] text-white text-[13px] font-medium">Configure Columns</button></div>
+            ` : state.importStep === 3 ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label class="block text-[12px] text-[#737B75] mb-1">Dataset Name</label><input id="imp-name-in" type="text" value="${state.importTargetName}" class="w-full h-9 px-3 text-[13px] border border-[#E5E9E4] rounded-md" /></div>
+                <div><label class="block text-[12px] text-[#737B75] mb-1">Category</label><select id="imp-cat-in" class="w-full h-9 px-3 text-[13px] border border-[#E5E9E4] rounded-md bg-white"><option>Sales</option><option>Finance</option><option>Customers</option></select></div>
+              </div>
+              <div class="flex justify-between"><button id="imp-back-3" class="h-9 px-3.5 rounded-md border border-[#E5E9E4]">Back</button><button id="imp-next-3" class="h-9 px-4 rounded-md bg-[#263D35] text-white text-[13px] font-medium">Review & Confirm</button></div>
+            ` : `
+              <div class="text-[14px] font-medium">Ready to import <span class="text-[#263D35]">${state.importTargetName}</span> (1,420 validated rows) into ${state.importTargetCategory}.</div>
+              <div class="flex justify-between"><button id="imp-back-4" class="h-9 px-3.5 rounded-md border border-[#E5E9E4]">Back</button><button id="imp-confirm" class="h-9 px-4 rounded-md bg-[#263D35] text-white text-[13px] font-medium">Confirm Import</button></div>
+            `}
+          </div>
+        </div>
+      `;
+      const ls = document.getElementById('imp-load-sample'); if (ls) ls.onclick = () => { state.importFileName = 'Q4_Enterprise_Sales_2026.csv'; state.importSize = '3.4 MB'; state.importTargetName = 'Q4 Enterprise Sales 2026'; state.importValidated = true; renderImport(); };
+      const n1 = document.getElementById('imp-next-1'); if (n1) n1.onclick = () => { state.importStep = 2; renderImport(); };
+      const b2 = document.getElementById('imp-back-2'); if (b2) b2.onclick = () => { state.importStep = 1; renderImport(); };
+      const n2 = document.getElementById('imp-next-2'); if (n2) n2.onclick = () => { state.importStep = 3; renderImport(); };
+      const b3 = document.getElementById('imp-back-3'); if (b3) b3.onclick = () => { state.importStep = 2; renderImport(); };
+      const n3 = document.getElementById('imp-next-3'); if (n3) n3.onclick = () => { state.importTargetName = document.getElementById('imp-name-in').value; state.importTargetCategory = document.getElementById('imp-cat-in').value; state.importStep = 4; renderImport(); };
+      const b4 = document.getElementById('imp-back-4'); if (b4) b4.onclick = () => { state.importStep = 3; renderImport(); };
+      const cf = document.getElementById('imp-confirm'); if (cf) cf.onclick = () => {
+        const newDs = { id: 'ds-' + Date.now(), name: state.importTargetName || 'Imported Dataset', description: 'Imported CSV dataset with 6 validated columns.', category: state.importTargetCategory, records: 1420, columns: 6, format: 'CSV', lastUpdated: 'Just now', lastUpdatedDays: 0, storage: '3.4 MB', owner: 'Alex Morgan', status: 'Verified', missingValues: 0, duplicateRecords: 0, qualityScore: 99.5, pinned: false };
+        state.datasets.unshift(newDs);
+        state.selectedDatasetId = newDs.id;
+        state.importStep = 1; state.importValidated = false;
+        state.activePage = 'dataset-detail';
+        renderApp();
+        showToast('Import successful', `"${newDs.name}" added to workspace.`);
+      };
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderReports() {
+      const rep = state.reports.find(r => r.id === state.selectedReportId) || state.reports[0];
+      document.getElementById('app-main').innerHTML = `
+        <div class="space-y-5">
+          <div><h1 class="text-[24px] font-semibold text-[#202722]">Reports</h1><p class="text-[13px] text-[#737B75] mt-1">Executive summaries, scheduled exports, and shareable analytical briefs.</p></div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div class="lg:col-span-4 space-y-2.5">
+              ${state.reports.map(r => `<div data-rep="${r.id}" class="p-4 rounded-lg border cursor-pointer bg-white ${r.id === rep.id ? 'border-[#263D35]' : 'border-[#E5E9E4]'}"><div class="text-[11px] font-medium text-[#263D35]">${r.category} · ${r.lastGenerated}</div><div class="text-[14px] font-semibold mt-0.5">${r.title}</div></div>`).join('')}
+            </div>
+            <div class="lg:col-span-8 bg-white border border-[#E5E9E4] rounded-lg p-6 space-y-4">
+              <div class="flex flex-wrap justify-between gap-2 pb-4 border-b border-[#E5E9E4]">
+                <div><h2 class="text-[18px] font-semibold">${rep.title}</h2><p class="text-[12px] text-[#737B75]">Source: ${rep.datasetName} · ${rep.lastGenerated}</p></div>
+                <div class="flex gap-2">
+                  <button id="rep-csv" class="h-8 px-3 rounded-md border border-[#E5E9E4] text-[12px] font-medium">Export CSV</button>
+                  <button id="rep-pdf" class="h-8 px-3 rounded-md bg-[#263D35] text-white text-[12px] font-medium">Export PDF</button>
+                </div>
+              </div>
+              <p class="text-[13px] text-[#202722]">${rep.summary}</p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">${rep.metrics.map(m => `<div class="p-3 rounded bg-[#F7F8F6] border border-[#E5E9E4]"><div class="text-[11px] text-[#737B75]">${m.label}</div><div class="text-[18px] font-semibold tabular-nums">${m.value}</div></div>`).join('')}</div>
+              <div class="relative h-52"><canvas id="rep-chart"></canvas></div>
+            </div>
+          </div>
+        </div>
+      `;
+      document.querySelectorAll('[data-rep]').forEach(el => el.onclick = () => { state.selectedReportId = el.getAttribute('data-rep'); renderReports(); });
+      document.getElementById('rep-csv').onclick = () => { downloadCsv('report.csv', ['Metric', 'Value'], rep.metrics.map(m => [m.label, m.value])); showToast('CSV exported'); };
+      document.getElementById('rep-pdf').onclick = () => showToast('PDF prepared', `Ready to print/save "${rep.title}".`);
+      const ctx = document.getElementById('rep-chart');
+      if (activeChartInstance) activeChartInstance.destroy();
+      if (ctx && window.Chart) {
+        activeChartInstance = new Chart(ctx, { type: 'bar', data: { labels: rep.labels, datasets: [{ data: rep.chart, backgroundColor: '#263D35', borderRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } } });
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderSimplePage(title, subtitle, bodyHtml) {
+      document.getElementById('app-main').innerHTML = `<div class="space-y-5"><div><h1 class="text-[24px] font-semibold text-[#202722]">${title}</h1><p class="text-[13px] text-[#737B75] mt-1">${subtitle}</p></div>${bodyHtml}</div>`;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderApp() {
+      renderSidebars();
+      const p = state.activePage;
+      if (p === 'dashboard') renderDashboard();
+      else if (p === 'datasets') renderDatasets();
+      else if (p === 'dataset-detail') renderDatasetDetail();
+      else if (p === 'ai-analysis') renderAIAnalysis();
+      else if (p === 'import') renderImport();
+      else if (p === 'reports') renderReports();
+      else if (p === 'workspace') {
+        const pinned = state.datasets.filter(d => d.pinned);
+        renderSimplePage('My Workspace', `Pinned datasets for ${state.currentWorkspace.name}`, `<div class="grid grid-cols-1 md:grid-cols-3 gap-4">${pinned.map(d => `<div class="bg-white border border-[#E5E9E4] rounded-lg p-4"><div class="font-semibold">${d.name}</div><div class="text-[12px] text-[#737B75] mt-1">${fmtNum(d.records)} records · ${d.qualityScore}% quality</div></div>`).join('')}</div>`);
+      } else if (p === 'categories') {
+        renderSimplePage('Categories', 'Organize datasets by business domain.', `<div class="grid grid-cols-1 md:grid-cols-3 gap-4">${['Sales', 'Customers', 'Finance', 'Operations', 'HR', 'Marketing'].map(c => `<div class="bg-white border border-[#E5E9E4] rounded-lg p-4 font-semibold">${c}</div>`).join('')}</div>`);
+      } else if (p === 'sources') {
+        renderSimplePage('Data Sources', 'Live warehouse connectors and automated pipelines.', `<div class="bg-white border border-[#E5E9E4] rounded-lg divide-y divide-[#E5E9E4]">${state.sources.map(s => `<div class="p-4 flex items-center justify-between"><div><div class="font-semibold text-[14px]">${s.name}</div><div class="text-[12px] text-[#737B75]">${s.type} · ${s.tables} tables · Last synced ${s.lastSync}</div></div>${statusBadge(s.status)}</div>`).join('')}</div>`);
+      } else if (p === 'assistant') {
+        renderSimplePage('AI Assistant', 'Cross-dataset natural language lookup.', `<div class="bg-white border border-[#E5E9E4] rounded-lg p-5 space-y-3 max-w-3xl">${state.assistantMessages.map(m => `<div class="p-3 rounded-md text-[13px] ${m.role === 'user' ? 'bg-[#263D35] text-white ml-12' : 'bg-[#F7F8F6] border border-[#E5E9E4] mr-12'}">${m.text}</div>`).join('')}<form id="asst-form" class="flex gap-2 pt-2"><input id="asst-in" placeholder="Ask across datasets..." class="flex-1 h-9 px-3 text-[13px] border border-[#E5E9E4] rounded-md" /><button class="h-9 px-4 rounded-md bg-[#263D35] text-white text-[13px] font-medium">Send</button></form></div>`);
+        document.getElementById('asst-form').onsubmit = e => {
+          e.preventDefault();
+          const v = document.getElementById('asst-in').value.trim();
+          if (!v) return;
+          state.assistantMessages.push({ role: 'user', text: v }, { role: 'assistant', text: `Evaluated ${state.datasets.length} datasets (${fmtNum(state.datasets.reduce((a,b)=>a+b.records,0))} records). Primary match: Monthly Sales Report (99.2% quality).` });
+          renderApp();
+        };
+      } else if (p === 'logs') {
+        renderSimplePage('Activity Logs', 'Chronological audit trail of workspace actions.', `<div class="bg-white border border-[#E5E9E4] rounded-lg divide-y divide-[#E5E9E4]">${state.activities.map(a => `<div class="p-4 flex justify-between text-[13px]"><div><strong>${a.action}</strong> — ${a.target} <span class="text-[#737B75]">(${a.actor})</span></div><span class="text-[12px] text-[#737B75]">${a.timestamp}</span></div>`).join('')}</div>`);
+      } else if (p === 'settings') {
+        renderSimplePage('Settings', 'Workspace preferences and accessibility.', `<div class="bg-white border border-[#E5E9E4] rounded-lg p-5 max-w-xl space-y-4"><div class="flex items-center justify-between"><div><div class="text-[13px] font-medium">Reduced motion</div><div class="text-[12px] text-[#737B75]">Minimize UI transitions</div></div><input id="rm-toggle" type="checkbox" ${state.reducedMotion ? 'checked' : ''} class="w-4 h-4 accent-[#263D35]" /></div></div>`);
+        document.getElementById('rm-toggle').onchange = e => { state.reducedMotion = e.target.checked; document.body.classList.toggle('motion-reduce', state.reducedMotion); };
+      }
+    }
+
+    // =========================================================================
+    // GLOBAL LISTENERS
+    // =========================================================================
+    function setupGlobalUI() {
+      document.getElementById('mobile-menu-btn').onclick = () => document.getElementById('mobile-drawer').classList.remove('hidden');
+      document.getElementById('mobile-drawer-backdrop').onclick = () => document.getElementById('mobile-drawer').classList.add('hidden');
+
+      const toggleMenu = (btnId, menuId) => {
+        document.getElementById(btnId).onclick = (e) => {
+          e.stopPropagation();
+          ['notif-menu', 'help-menu', 'profile-menu'].forEach(id => { if (id !== menuId) document.getElementById(id).classList.add('hidden'); });
+          document.getElementById(menuId).classList.toggle('hidden');
+        };
+      };
+      toggleMenu('notif-btn', 'notif-menu');
+      toggleMenu('help-btn', 'help-menu');
+      toggleMenu('profile-btn', 'profile-menu');
+
+      document.getElementById('notif-menu').innerHTML = `
+        <div class="px-3 py-2 border-b border-[#E5E9E4] flex justify-between"><span class="font-semibold">Notifications</span><button id="mark-read-btn" class="text-[#263D35] hover:underline">Mark read</button></div>
+        ${state.activities.slice(0, 3).map(a => `<div class="px-3 py-2 border-b border-[#E5E9E4] last:border-b-0"><div class="font-medium">${a.action}</div><div class="text-[#737B75]">${a.target}</div></div>`).join('')}
+      `;
+      document.getElementById('mark-read-btn').onclick = () => { document.getElementById('notif-dot').classList.add('hidden'); document.getElementById('notif-menu').classList.add('hidden'); };
+
+      document.addEventListener('click', (e) => {
+        ['notif', 'help', 'profile'].forEach(k => {
+          const wrap = document.getElementById(k + '-wrap');
+          if (wrap && !wrap.contains(e.target)) document.getElementById(k + '-menu').classList.add('hidden');
+        });
+      });
+
+      const openCmd = () => {
+        document.getElementById('command-modal').classList.remove('hidden');
+        const inp = document.getElementById('command-input');
+        inp.value = '';
+        renderCmdResults('');
+        inp.focus();
+      };
+      const renderCmdResults = (q) => {
+        const matches = state.datasets.filter(d => d.name.toLowerCase().includes(q.toLowerCase()));
+        document.getElementById('command-results').innerHTML = matches.map(d => `<button data-cmd-ds="${d.id}" class="w-full px-2.5 py-2 rounded hover:bg-[#F0F2EF] flex justify-between text-left"><span class="font-medium">${d.name}</span><span class="text-[11px] text-[#737B75]">${d.category}</span></button>`).join('');
+        document.querySelectorAll('[data-cmd-ds]').forEach(b => b.onclick = () => {
+          document.getElementById('command-modal').classList.add('hidden');
+          state.selectedDatasetId = b.getAttribute('data-cmd-ds');
+          state.activePage = 'dataset-detail';
+          renderApp();
+        });
+      };
+      document.getElementById('global-search-btn').onclick = openCmd;
+      document.getElementById('command-close').onclick = () => document.getElementById('command-modal').classList.add('hidden');
+      document.getElementById('command-input').oninput = e => renderCmdResults(e.target.value);
+      document.addEventListener('keydown', e => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmd(); }
+        if (e.key === 'Escape') document.getElementById('command-modal').classList.add('hidden');
+      });
+
+      document.getElementById('close-create-ds').onclick = () => document.getElementById('create-dataset-modal').classList.add('hidden');
+      document.getElementById('cancel-create-ds').onclick = () => document.getElementById('create-dataset-modal').classList.add('hidden');
+      document.getElementById('create-dataset-form').onsubmit = e => {
+        e.preventDefault();
+        const name = document.getElementById('new-ds-name').value.trim();
+        if (!name) return;
+        state.datasets.unshift({ id: 'ds-' + Date.now(), name, description: document.getElementById('new-ds-desc').value || 'Structured dataset.', category: document.getElementById('new-ds-cat').value, records: 0, columns: 7, format: document.getElementById('new-ds-fmt').value, lastUpdated: 'Just now', lastUpdatedDays: 0, storage: '12 KB', owner: 'Alex Morgan', status: 'Verified', missingValues: 0, duplicateRecords: 0, qualityScore: 100, pinned: false });
+        document.getElementById('create-dataset-modal').classList.add('hidden');
+        document.getElementById('new-ds-name').value = '';
+        renderApp();
+        showToast('Dataset created', `"${name}" is ready.`);
+      };
+
+      document.querySelectorAll('[data-action="open-cmd"]').forEach(b => b.onclick = openCmd);
+      document.querySelectorAll('[data-action="toast-docs"]').forEach(b => b.onclick = () => showToast('Documentation', 'Data quality standards guide opened.'));
+      document.querySelectorAll('[data-action="toast-signout"]').forEach(b => b.onclick = () => showToast('Session active', 'Signed in as Alex Morgan (Demo).'));
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setupGlobalUI();
+      renderApp();
+    });
+  </script>
+</body>
+</html>
+```
